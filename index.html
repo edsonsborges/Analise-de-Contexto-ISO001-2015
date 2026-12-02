@@ -179,10 +179,28 @@
                 padding: 0;
                 margin: 0;
             }
+            .print-page {
+                page-break-after: always;
+                break-after: page;
+                padding-top: 2mm;
+            }
+            .print-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
             .print-section-block {
                 break-inside: avoid;
                 page-break-inside: avoid;
-                margin-bottom: 18px;
+                margin-bottom: 14px;
+            }
+            .print-flowchart-wrapper {
+                zoom: 0.62;
+                width: 100%;
+                margin: 8px 0 12px 0;
+            }
+            .print-flowchart-wrapper #sagFlowchartBoard {
+                min-width: 100% !important;
+                width: 100% !important;
             }
             .print-table th,
             .print-table td {
@@ -196,29 +214,13 @@
                 font-weight: 700;
                 color: #0f172a;
             }
-
-            /* Mode 2: Printing SAG Flowchart Only */
-            body.printing-flowchart * {
-                visibility: hidden;
-            }
-            body.printing-flowchart #sagFlowchartCard,
-            body.printing-flowchart #sagFlowchartCard * {
-                visibility: visible;
-            }
-            body.printing-flowchart #sagFlowchartCard {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 100%;
-                border: none !important;
-                box-shadow: none !important;
-                padding: 8px !important;
-                background: white !important;
-            }
-            body.printing-flowchart #sagFlowchartBoard {
-                min-width: 100% !important;
-                width: 100% !important;
-                zoom: 0.72;
+            .print-header-bar {
+                border-bottom: 2px solid #0f172a;
+                padding-bottom: 6px;
+                margin-bottom: 12px;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
             }
         }
 
@@ -265,13 +267,13 @@
                         <span class="hidden lg:inline">Nova Análise</span>
                     </button>
 
-                    <!-- Imprimir Análise Completa (Documento Único) -->
-                    <button onclick="printFullAnalysis()" class="inline-flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl border border-slate-600 transition shadow-sm" title="Imprimir toda a Análise de Contexto (4.1 a 6.3) em um único documento">
+                    <!-- Único Botão de Impressão Geral -->
+                    <button onclick="printFullAnalysis()" class="inline-flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-2 rounded-xl border border-slate-600 transition shadow-sm" title="Imprimir toda a Análise de Contexto (4.1 a 6.3 + SAG + KPIs) em um único documento">
                         <i data-lucide="printer" class="w-4 h-4 text-sky-300"></i>
-                        <span class="hidden md:inline">Imprimir Tudo</span>
+                        <span class="hidden sm:inline">Imprimir Análise</span>
                     </button>
 
-                    <!-- PWA Install App Button (Always available with smart native prompt or instructions) -->
+                    <!-- PWA Install App Button -->
                     <button id="btnInstallPWA" onclick="triggerPWAInstall()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-2 rounded-xl transition shadow-sm" title="Instalar Aplicativo PWA no dispositivo">
                         <i data-lucide="download-cloud" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">Instalar App</span>
@@ -375,10 +377,6 @@
                     <button onclick="openOrgEditModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                         <i data-lucide="edit-3" class="w-4 h-4"></i>
                         <span>Editar Organização</span>
-                    </button>
-                    <button onclick="printFullAnalysis()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition shadow-sm">
-                        <i data-lucide="printer" class="w-4 h-4 text-sky-300"></i>
-                        <span>Imprimir Análise Completa</span>
                     </button>
                 </div>
             </div>
@@ -634,10 +632,6 @@
                     <p class="text-xs sm:text-sm text-slate-500 mt-1">Determinação das entradas requeridas, saídas esperadas, sequência/interação, critérios/indicadores, recursos, responsabilidades e riscos dos processos do Sistema de Gestão.</p>
                 </div>
                 <div class="flex flex-wrap gap-2 shrink-0">
-                    <button onclick="printSagFlowchart()" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-sm">
-                        <i data-lucide="printer" class="w-4 h-4 text-cyan-400"></i>
-                        <span>Imprimir Fluxograma</span>
-                    </button>
                     <button onclick="openSagProcessModal()" class="inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-sm">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         <span>Adicionar Macroprocesso</span>
@@ -651,15 +645,11 @@
                     <div>
                         <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
                             <i data-lucide="network" class="w-4 h-4 text-cyan-600"></i>
-                            <span>Diagrama Esquemático de Interação dos Processos (4.4.1 b) — <span id="printFlowOrgTitle" class="text-cyan-700"></span></span>
+                            <span>Diagrama Esquemático de Interação dos Processos (4.4.1 b)</span>
                         </h3>
                         <p class="text-xs text-slate-500 no-print">Clique em qualquer bloco de processo no fluxograma para filtrar e inspecionar seus procedimentos, registros e requisitos.</p>
                     </div>
                     <div class="flex items-center gap-2 no-print self-start">
-                        <button onclick="printSagFlowchart()" class="text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl border border-slate-300 inline-flex items-center gap-1.5">
-                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                            <span>Imprimir Diagrama</span>
-                        </button>
                         <button onclick="selectSagNode('ALL')" class="text-xs font-semibold text-cyan-700 hover:text-cyan-900 bg-cyan-50 px-3 py-1.5 rounded-xl border border-cyan-200">
                             Mostrar Todos os Processos
                         </button>
@@ -1141,7 +1131,7 @@
 
     <script>
         // =========================================================================
-        // 1. DEFAULT DATA STRUCTURE (ISO 9001:2015 - ITEMS 4.1 TO 6.3 | 2026-2027)
+        // 1. STORAGE KEYS, DEFAULT DATA & STATE INITIALIZATION
         // =========================================================================
         const STORAGE_KEY = 'analise_contexto_iso9001_v2026';
         const HISTORY_STORAGE_KEY = 'analise_contexto_iso9001_history_v1';
@@ -1540,12 +1530,9 @@
         };
 
         let appData = loadData();
-        if (!appData.sagProcesses) {
-            appData.sagProcesses = JSON.parse(JSON.stringify(defaultData.sagProcesses));
-        }
-        if (!appData.sgqIndicators) {
-            appData.sgqIndicators = JSON.parse(JSON.stringify(defaultData.sgqIndicators));
-        }
+        if (!appData.sagProcesses) appData.sagProcesses = JSON.parse(JSON.stringify(defaultData.sagProcesses));
+        if (!appData.sgqIndicators) appData.sgqIndicators = JSON.parse(JSON.stringify(defaultData.sgqIndicators));
+
         let activeAnalysisId = localStorage.getItem(ACTIVE_ID_KEY) || 'ANL-DEFAULT';
         let selectedSagProcessId = 'ALL';
         let swotChartInstance = null;
@@ -1554,18 +1541,33 @@
         let deferredPrompt = null;
 
         // =========================================================================
-        // 2. PERSISTENCE, ANALYSIS HISTORY & PWA INSTALLATION
+        // 1B. PERSISTENCE, HISTORY & PWA INSTALL HANDLERS
         // =========================================================================
         function loadData() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    return JSON.parse(saved);
-                }
-            } catch (e) {
-                console.error("Erro ao carregar localStorage:", e);
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultData));
+                const parsed = JSON.parse(raw);
+                return {
+                    ...JSON.parse(JSON.stringify(defaultData)),
+                    ...parsed,
+                    organization: {
+                        ...JSON.parse(JSON.stringify(defaultData.organization)),
+                        ...(parsed.organization || {})
+                    },
+                    scope: {
+                        ...JSON.parse(JSON.stringify(defaultData.scope)),
+                        ...(parsed.scope || {})
+                    },
+                    leadership: {
+                        ...JSON.parse(JSON.stringify(defaultData.leadership)),
+                        ...(parsed.leadership || {})
+                    }
+                };
+            } catch (err) {
+                console.error("Erro ao carregar dados locais:", err);
+                return JSON.parse(JSON.stringify(defaultData));
             }
-            return JSON.parse(JSON.stringify(defaultData));
         }
 
         function getAnalysisHistory() {
@@ -1573,7 +1575,8 @@
                 const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
                 const list = raw ? JSON.parse(raw) : [];
                 return Array.isArray(list) ? list : [];
-            } catch (e) {
+            } catch (err) {
+                console.error("Erro ao ler histórico:", err);
                 return [];
             }
         }
@@ -1582,45 +1585,49 @@
             try {
                 localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
                 updateHistoryBadge();
-            } catch (e) {
-                console.error("Erro ao salvar histórico:", e);
+            } catch (err) {
+                console.error("Erro ao salvar histórico:", err);
             }
-        }
-
-        function syncCurrentAnalysisToHistory() {
-            const history = getAnalysisHistory();
-            const nowIso = new Date().toISOString();
-            const entry = {
-                id: activeAnalysisId,
-                orgName: appData.organization?.name || 'Organização sem nome',
-                cycle: appData.organization?.cycle || '2026–2027',
-                lastReview: appData.organization?.lastReview || nowIso.split('T')[0],
-                reviewer: appData.organization?.reviewer || 'Comitê da Qualidade',
-                updatedAt: nowIso,
-                stats: {
-                    context: (appData.contextIssues || []).length,
-                    stakeholders: (appData.stakeholders || []).length,
-                    risks: (appData.risks || []).length,
-                    objectives: (appData.objectives || []).length,
-                    kpis: (appData.sgqIndicators || []).length
-                },
-                data: JSON.parse(JSON.stringify(appData))
-            };
-
-            const idx = history.findIndex(h => h.id === activeAnalysisId);
-            if (idx !== -1) {
-                history[idx] = entry;
-            } else {
-                history.unshift(entry);
-            }
-            saveAnalysisHistory(history);
         }
 
         function updateHistoryBadge() {
             const badge = document.getElementById('historyCountBadge');
-            if (badge) {
-                const count = getAnalysisHistory().length;
-                badge.textContent = count > 0 ? count : 1;
+            if (!badge) return;
+            const history = getAnalysisHistory();
+            badge.textContent = String(Math.max(1, history.length));
+        }
+
+        function syncCurrentAnalysisToHistory() {
+            try {
+                const org = appData.organization || defaultData.organization;
+                const history = getAnalysisHistory();
+                const nowIso = new Date().toISOString();
+                const entry = {
+                    id: activeAnalysisId || 'ANL-DEFAULT',
+                    orgName: org.name || 'Organização / Unidade de Negócio',
+                    cycle: org.cycle || '2026–2027',
+                    lastReview: org.lastReview || new Date().toISOString().split('T')[0],
+                    reviewer: org.reviewer || 'Comitê Estratégico & SGQ',
+                    updatedAt: nowIso,
+                    stats: {
+                        context: (appData.contextIssues || []).length,
+                        stakeholders: (appData.stakeholders || []).length,
+                        risks: (appData.risks || []).length,
+                        objectives: (appData.objectives || []).length,
+                        kpis: (appData.sgqIndicators || []).length
+                    },
+                    data: JSON.parse(JSON.stringify(appData))
+                };
+
+                const idx = history.findIndex(item => item.id === entry.id);
+                if (idx !== -1) {
+                    history[idx] = entry;
+                } else {
+                    history.unshift(entry);
+                }
+                saveAnalysisHistory(history);
+            } catch (err) {
+                console.error("Erro ao sincronizar análise no histórico:", err);
             }
         }
 
@@ -1630,445 +1637,56 @@
                 localStorage.setItem(ACTIVE_ID_KEY, activeAnalysisId);
                 syncCurrentAnalysisToHistory();
                 renderAll();
-                if (!silent) showToast("Dados salvos localmente com sucesso!", "success");
-            } catch (e) {
-                showToast("Erro ao salvar dados no navegador.", "error");
+                if (!silent) {
+                    showToast("Alterações salvas com sucesso!", "success");
+                }
+            } catch (err) {
+                console.error("Erro ao salvar dados:", err);
+                showToast("Erro ao salvar alterações no navegador.", "error");
             }
-        }
-
-        // Register Inline Service Worker for Offline PWA Support & Install Criteria
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-            const swCode = `
-                const CACHE_NAME = 'analise-contexto-iso9001-v2';
-                self.addEventListener('install', event => {
-                    self.skipWaiting();
-                });
-                self.addEventListener('activate', event => {
-                    event.waitUntil(clients.claim());
-                });
-                self.addEventListener('fetch', event => {
-                    if (event.request.method !== 'GET') return;
-                    event.respondWith(
-                        fetch(event.request)
-                            .then(res => {
-                                const resClone = res.clone();
-                                caches.open(CACHE_NAME).then(cache => cache.put(event.request, resClone));
-                                return res;
-                            })
-                            .catch(() => caches.match(event.request))
-                    );
-                });
-            `;
-            const swBlob = new Blob([swCode], { type: 'application/javascript' });
-            const swUrl = URL.createObjectURL(swBlob);
-            navigator.serviceWorker.register(swUrl).catch(() => {});
         }
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            const btn = document.getElementById('btnInstallPWA');
-            if (btn) {
-                btn.classList.add('ring-2', 'ring-emerald-300');
+            const badge = document.getElementById('pwaStatusBadge');
+            if (badge) {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-500"></span><span>Pronto para Instalar como Aplicativo</span>`;
             }
         });
 
         window.addEventListener('appinstalled', () => {
             deferredPrompt = null;
-            const badge = document.getElementById('pwaStatusBadge');
-            if (badge) {
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Aplicativo PWA Instalado • Modo Standalone</span>`;
-            }
-            showToast("Aplicativo instalado na sua área de trabalho/tela inicial!", "success");
+            showToast("Aplicativo instalado com sucesso!", "success");
         });
 
         async function triggerPWAInstall() {
             if (deferredPrompt) {
                 deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === 'accepted') {
-                    showToast("Instalação iniciada com sucesso!", "success");
+                const choice = await deferredPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted') {
+                    showToast("Instalação do aplicativo iniciada!", "success");
                 }
                 deferredPrompt = null;
                 return;
             }
-
-            // Helpful installation modal when opened in preview/iOS/Safari or already installed
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-            if (isStandalone) {
-                showToast("O aplicativo já está instalado e rodando em modo standalone!", "info");
-                return;
-            }
-
-            openModal("Instalar Aplicativo (PWA)", `
-                <div class="space-y-4 text-sm text-slate-700">
-                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-start gap-3">
-                        <i data-lucide="smartphone" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
-                        <div>
-                            <p class="font-bold">Acesso Rápido e Offline (PWA)</p>
-                            <p class="text-xs text-emerald-800 mt-0.5">Instale este sistema como um aplicativo nativo no computador ou celular para trabalhar sem precisar abrir o navegador.</p>
-                        </div>
+            openModal("Como Instalar o Aplicativo (PWA)", `
+                <div class="space-y-3 text-xs sm:text-sm text-slate-600">
+                    <p>Este sistema é um <strong>Progressive Web App (PWA)</strong> e pode ser instalado no seu dispositivo:</p>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <div class="font-bold text-slate-900">Chrome / Edge (Computador ou Android)</div>
+                        <p>Abra o menu do navegador (<strong>⋮</strong>) e clique em <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</p>
                     </div>
-                    <div class="space-y-2.5 text-xs">
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                            <p class="font-bold text-slate-900 mb-1">Google Chrome / Microsoft Edge (PC ou Android):</p>
-                            <p>1. Abra o link do aplicativo diretamente no navegador (fora de iframes de pré-visualização).</p>
-                            <p>2. Clique no ícone <strong>Instalar</strong> na barra de endereço (canto superior direito) ou em <strong>Menu (⋮) → Salvar e compartilhar → Instalar página como aplicativo</strong>.</p>
-                        </div>
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                            <p class="font-bold text-slate-900 mb-1">iPhone / iPad (Safari):</p>
-                            <p>1. Toque no botão <strong>Compartilhar</strong> na barra inferior do Safari.</p>
-                            <p>2. Selecione <strong>Adicionar à Tela de Início</strong>.</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end pt-2">
-                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Entendi</button>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <div class="font-bold text-slate-900">Safari (iPhone / iPad)</div>
+                        <p>Toque no botão <strong>Compartilhar</strong> e depois em <strong>"Adicionar à Tela de Início"</strong>.</p>
                     </div>
                 </div>
             `);
         }
 
         // =========================================================================
-        // 3. PRINT ENTIRE ANALYSIS IN A SINGLE DOCUMENT
-        // =========================================================================
-        function printFullAnalysis() {
-            const container = document.getElementById('fullReportPrintArea');
-            if (!container) return;
-
-            const org = appData.organization || {};
-            const todayStr = new Date().toLocaleDateString('pt-BR');
-
-            const swotGroups = ['Força', 'Fraqueza', 'Oportunidade', 'Ameaça'].map(q => {
-                const items = (appData.contextIssues || []).filter(i => i.quadrant === q);
-                return `
-                    <div style="margin-bottom: 10px;">
-                        <h4 style="font-size: 12px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px;">${q}s (${items.length})</h4>
-                        ${items.length === 0 ? '<p style="font-size: 11px; color: #64748b;">Nenhum registro.</p>' : `
-                            <table class="print-table" style="width: 100%; border-collapse: collapse;">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 18%;">Dimensão</th>
-                                        <th style="width: 34%;">Descrição da Questão</th>
-                                        <th style="width: 26%;">Impacto no SGQ</th>
-                                        <th style="width: 22%;">Monitoramento</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${items.map(i => `
-                                        <tr>
-                                            <td>${escapeHtml(i.dimension)}</td>
-                                            <td><strong>${escapeHtml(i.description)}</strong></td>
-                                            <td>${escapeHtml(i.impact)}</td>
-                                            <td>${escapeHtml(i.monitoring)}</td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
-                        `}
-                    </div>
-                `;
-            }).join('');
-
-            container.innerHTML = `
-                <div style="font-family: 'Inter', sans-serif; color: #0f172a; line-height: 1.4;">
-                    <!-- Document Header -->
-                    <div style="border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end;">
-                        <div>
-                            <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #1d4ed8; letter-spacing: 0.05em;">
-                                Sistema de Gestão da Qualidade • ABNT NBR ISO 9001:2015 (Requisitos 4.1 ao 6.3)
-                            </div>
-                            <h1 style="font-size: 20px; font-weight: 800; margin: 2px 0;">RELATÓRIO CONSOLIDADO DE ANÁLISE DE CONTEXTO</h1>
-                            <div style="font-size: 12px; font-weight: 600; color: #334155;">${escapeHtml(org.name)}</div>
-                        </div>
-                        <div style="text-align: right; font-size: 11px; color: #475569;">
-                            <div><strong>Ciclo:</strong> ${escapeHtml(org.cycle)}</div>
-                            <div><strong>Revisão:</strong> ${escapeHtml(org.lastReview)}</div>
-                            <div><strong>Emissão:</strong> ${todayStr}</div>
-                        </div>
-                    </div>
-
-                    <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; font-size: 11px; margin-bottom: 16px;">
-                        <strong>Comitê / Responsável pela Análise:</strong> ${escapeHtml(org.reviewer)}
-                    </div>
-
-                    <!-- 4.1 Contexto -->
-                    <div class="print-section-block">
-                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
-                            1. Entendendo a Organização e seu Contexto (Requisito 4.1 — Matriz SWOT/PESTEL)
-                        </h2>
-                        ${swotGroups}
-                    </div>
-
-                    <!-- 4.2 Partes Interessadas -->
-                    <div class="print-section-block">
-                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
-                            2. Necessidades e Expectativas de Partes Interessadas (Requisito 4.2)
-                        </h2>
-                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 18%;">Parte Interessada</th>
-                                    <th style="width: 34%;">Necessidades e Expectativas</th>
-                                    <th style="width: 10%;">Influência</th>
-                                    <th style="width: 26%;">Monitoramento</th>
-                                    <th style="width: 12%;">Frequência</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${(appData.stakeholders || []).map(s => `
-                                    <tr>
-                                        <td><strong>${escapeHtml(s.name)}</strong></td>
-                                        <td>${escapeHtml(s.requirements)}</td>
-                                        <td>${escapeHtml(s.influence)}</td>
-                                        <td>${escapeHtml(s.monitoring)}</td>
-                                        <td>${escapeHtml(s.frequency)}</td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- 4.3 Escopo -->
-                    <div class="print-section-block">
-                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
-                            3. Escopo do Sistema de Gestão da Qualidade (Requisito 4.3)
-                        </h2>
-                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
-                            <tbody>
-                                <tr>
-                                    <th style="width: 24%; text-align: left;">Declaração do Escopo</th>
-                                    <td>${escapeHtml(appData.scope?.statement)}</td>
-                                </tr>
-                                <tr>
-                                    <th style="text-align: left;">Limites Físicos e Organizacionais</th>
-                                    <td>${escapeHtml(appData.scope?.boundaries)}</td>
-                                </tr>
-                                <tr>
-                                    <th style="text-align: left;">Aplicabilidade / Exclusões</th>
-                                    <td>${escapeHtml(appData.scope?.exclusions)}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- 4.4 & 4.4.1 Processos e SAG -->
-                    <div class="print-section-block">
-                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
-                            4. Sistema de Gestão da Qualidade e seus Processos (Requisitos 4.4 & 4.4.1 SAG)
-                        </h2>
-                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 16%;">Processo / Dono</th>
-                                    <th style="width: 20%;">Entradas & Saídas (4.4.1 a)</th>
-                                    <th style="width: 24%;">Sequência & Interação (4.4.1 b)</th>
-                                    <th style="width: 22%;">Critérios & Riscos (4.4.1 c/f)</th>
-                                    <th style="width: 18%;">Docs / Registros</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${(appData.sagProcesses || []).map(p => `
-                                    <tr>
-                                        <td><strong>${escapeHtml(p.name)}</strong><br><span style="color:#475569;">Resp.: ${escapeHtml(p.owner)}</span></td>
-                                        <td><strong>In:</strong> ${escapeHtml(p.inputs)}<br><strong>Out:</strong> ${escapeHtml(p.outputs)}</td>
-                                        <td>${escapeHtml(p.sequence)}</td>
-                                        <td><strong>KPIs:</strong> ${escapeHtml(p.criteria)}<br><strong>Riscos:</strong> ${escapeHtml(p.risks)}</td>
-                                        <td>${escapeHtml(p.docs)}</td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- 5.1 - 5.3 Liderança -->
-                    <div class="print-section-block">
-                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
-                            5. Liderança, Política da Qualidade e Papéis Organizacionais (Requisitos 5.1 a 5.3)
-                        </h2>
-                        <table class="print-table" style="width: 100%; border-collapse: collapse; margin-bottom: 8px;">
-                            <tbody>
-                                <tr>
-                                    <th style="width: 24%; text-align: left;">Política da Qualidade (5.2)</th>
-                                    <td><em>"${escapeHtml(appData.leadership?.policy)}"</em></td>
-                                </tr>
-                                <tr>
-                                    <th style="text-align: left;">Evidências de Liderança (5.1)</th>
-                                    <td>${escapeHtml(appData.leadership?.evidence)}</td>
-                                </tr>
-                                <tr>
-                                    <th style="text-align: left;">Comunicação da Política (5.2.2)</th>
-                                    <td>${escapeHtml(appData.leadership?.communication)}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 22%;">Cargo / Papel (5.3)</th>
-                                    <th style="width: 36%;">Responsabilidades no SGQ</th>
-                                    <th style="width: 30%;">Autoridades</th>
-                                    <th style="width: 12%;">Item ISO</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${(appData.roles || []).map(r => `
-                                    <tr>
-                                        <td><strong>${escapeHtml(r.role)}</strong></td>
-                                        <td>${escapeHtml(r.responsibilities)}</td>
-                                        <td>${escapeHtml(r.authorities)}</td>
-                                        <td>${escapeHtml(r.isoClause)}</td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- 6.1 Riscos e Oportunidades -->
-                    <div class="print-section-block">
-                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
-                            6. Ações para Abordar Riscos e Oportunidades (Requisito 6.1)
-                        </h2>
-                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 14%;">Tipo / Origem</th>
-                                    <th style="width: 26%;">Descrição</th>
-                                    <th style="width: 10%;">P×I / Nível</th>
-                                    <th style="width: 28%;">Ação Planejada & Estratégia</th>
-                                    <th style="width: 12%;">Resp. / Prazo</th>
-                                    <th style="width: 10%;">Eficácia</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${(appData.risks || []).map(r => {
-                                    const score = Number(r.prob) * Number(r.impact);
-                                    const lvl = getRiskLevelInfo(score).label;
-                                    return `
-                                        <tr>
-                                            <td><strong>${escapeHtml(r.type)}</strong><br>${escapeHtml(r.origin)}</td>
-                                            <td>${escapeHtml(r.description)}</td>
-                                            <td>${r.prob}×${r.impact}=${score}<br><strong>${lvl}</strong></td>
-                                            <td><strong>[${escapeHtml(r.strategy)}]</strong> ${escapeHtml(r.action)}</td>
-                                            <td>${escapeHtml(r.owner)}<br>${escapeHtml(r.deadline)}</td>
-                                            <td>${escapeHtml(r.effectiveness)}</td>
-                                        </tr>
-                                    `;
-                                }).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- 6.2 Objetivos da Qualidade -->
-                    <div class="print-section-block">
-                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
-                            7. Objetivos da Qualidade e Planejamento para Alcançá-los (Requisito 6.2)
-                        </h2>
-                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 22%;">Objetivo</th>
-                                    <th style="width: 20%;">Indicador</th>
-                                    <th style="width: 14%;">Base → Meta</th>
-                                    <th style="width: 24%;">Recursos e Ações</th>
-                                    <th style="width: 12%;">Resp. / Prazo</th>
-                                    <th style="width: 8%;">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${(appData.objectives || []).map(o => `
-                                    <tr>
-                                        <td><strong>${escapeHtml(o.title)}</strong></td>
-                                        <td>${escapeHtml(o.indicator)}</td>
-                                        <td>${escapeHtml(o.baseline)} → <strong>${escapeHtml(o.target)}</strong></td>
-                                        <td>${escapeHtml(o.resources)}</td>
-                                        <td>${escapeHtml(o.owner)}<br>${escapeHtml(o.deadline)}</td>
-                                        <td><strong>${o.progress}%</strong></td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- 6.3 Planejamento de Mudanças -->
-                    <div class="print-section-block">
-                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
-                            8. Planejamento de Mudanças (Requisito 6.3)
-                        </h2>
-                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 20%;">Mudança / Status</th>
-                                    <th style="width: 24%;">Propósito & Consequências</th>
-                                    <th style="width: 24%;">Integridade do SGQ</th>
-                                    <th style="width: 20%;">Recursos</th>
-                                    <th style="width: 12%;">Responsável</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${(appData.changes || []).map(c => `
-                                    <tr>
-                                        <td><strong>${escapeHtml(c.title)}</strong><br>Status: ${escapeHtml(c.status)}</td>
-                                        <td><strong>Prop.:</strong> ${escapeHtml(c.purpose)}<br><strong>Cons.:</strong> ${escapeHtml(c.consequences)}</td>
-                                        <td>${escapeHtml(c.integrity)}</td>
-                                        <td>${escapeHtml(c.resources)}</td>
-                                        <td>${escapeHtml(c.owner)}</td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Indicadores KPI -->
-                    <div class="print-section-block">
-                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
-                            9. Indicadores de Desempenho do SGQ (Monitoramento e Medição)
-                        </h2>
-                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 20%;">Indicador / Processo</th>
-                                    <th style="width: 26%;">Fórmula de Cálculo</th>
-                                    <th style="width: 12%;">Meta</th>
-                                    <th style="width: 12%;">Último Valor</th>
-                                    <th style="width: 18%;">Série Histórica</th>
-                                    <th style="width: 12%;">Responsável</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${(appData.sgqIndicators || []).map(k => {
-                                    const lastVal = (k.months && k.months.length) ? k.months[k.months.length - 1] : 0;
-                                    return `
-                                        <tr>
-                                            <td><strong>${escapeHtml(k.name)}</strong><br>${escapeHtml(k.process)}</td>
-                                            <td>${escapeHtml(k.formula)}</td>
-                                            <td>${k.direction === 'lower' ? '≤' : '≥'} ${k.target} ${escapeHtml(k.unit)}</td>
-                                            <td><strong>${lastVal} ${escapeHtml(k.unit)}</strong></td>
-                                            <td>${(k.months || []).join(' • ')}</td>
-                                            <td>${escapeHtml(k.owner)}</td>
-                                        </tr>
-                                    `;
-                                }).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Signature Footer -->
-                    <div style="margin-top: 28px; padding-top: 14px; border-top: 1px solid #94a3b8; display: flex; justify-content: space-between; font-size: 11px; color: #475569;">
-                        <div>__________________________________________<br>Coordenação da Qualidade / SGQ</div>
-                        <div>__________________________________________<br>Aprovação Alta Direção</div>
-                    </div>
-                </div>
-            `;
-
-            document.body.classList.add('printing-full-report');
-            window.print();
-            setTimeout(() => {
-                document.body.classList.remove('printing-full-report');
-            }, 500);
-        }
-
-        // =========================================================================
-        // 4. NAVIGATION & UI HELPERS
+        // 2. NAVIGATION, UI HELPERS & CLAUSE RENDERERS
         // =========================================================================
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
@@ -2101,11 +1719,12 @@
             } else if (tabId === 'indicadores') {
                 updateKpiHistoryChart();
             }
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function showToast(message, type = "info") {
             const container = document.getElementById('toastContainer');
+            if (!container) return;
             const colors = {
                 success: "bg-emerald-900 text-emerald-50 border-emerald-700",
                 error: "bg-rose-900 text-rose-50 border-rose-700",
@@ -2127,7 +1746,7 @@
             const overlay = document.getElementById('modalOverlay');
             overlay.classList.remove('hidden');
             overlay.classList.add('flex');
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function closeModal() {
@@ -2138,9 +1757,6 @@
 
         document.getElementById('modalOverlay').addEventListener('click', closeModal);
 
-        // =========================================================================
-        // 5. RENDERING FUNCTIONS FOR EACH CLAUSE (4.1 TO 6.3 + SAG + KPI)
-        // =========================================================================
         function renderAll() {
             renderDashboard();
             renderContext();
@@ -2152,46 +1768,51 @@
             renderObjectives();
             renderChanges();
             renderKpis();
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function renderDashboard() {
             updateHistoryBadge();
-            document.getElementById('dashOrgName').textContent = appData.organization.name;
-            document.getElementById('dashCycleInfo').textContent = `Ciclo de Revisão: ${appData.organization.cycle} • Última atualização: ${appData.organization.lastReview} • ${appData.organization.reviewer}`;
+            const org = appData.organization || {};
+            document.getElementById('dashOrgName').textContent = org.name || 'Organização / Unidade de Negócio';
+            document.getElementById('dashCycleInfo').textContent = `Ciclo de Revisão: ${org.cycle || '2026–2027'} • Última atualização: ${org.lastReview || '-'} • ${org.reviewer || ''}`;
 
-            const ctxCount = appData.contextIssues.length;
-            const internalCount = appData.contextIssues.filter(i => i.quadrant === 'Força' || i.quadrant === 'Fraqueza').length;
+            const ctxList = appData.contextIssues || [];
+            const ctxCount = ctxList.length;
+            const internalCount = ctxList.filter(i => i.quadrant === 'Força' || i.quadrant === 'Fraqueza').length;
             const externalCount = ctxCount - internalCount;
             document.getElementById('kpi-context').textContent = ctxCount;
             document.getElementById('kpi-context-sub').textContent = `${internalCount} internos • ${externalCount} externos`;
 
-            document.getElementById('kpi-stakeholders').textContent = appData.stakeholders.length;
-            const highInf = appData.stakeholders.filter(s => s.influence === 'Alta').length;
+            const stkList = appData.stakeholders || [];
+            document.getElementById('kpi-stakeholders').textContent = stkList.length;
+            const highInf = stkList.filter(s => s.influence === 'Alta').length;
             document.getElementById('kpi-stakeholders-sub').textContent = `${highInf} de alta influência`;
 
-            document.getElementById('kpi-risks').textContent = appData.risks.length;
-            const highRisks = appData.risks.filter(r => r.type === 'Risco' && (r.prob * r.impact) >= 12).length;
+            const rskList = appData.risks || [];
+            document.getElementById('kpi-risks').textContent = rskList.length;
+            const highRisks = rskList.filter(r => r.type === 'Risco' && (Number(r.prob) * Number(r.impact)) >= 12).length;
             document.getElementById('kpi-risks-high').textContent = `${highRisks} altos/críticos`;
 
-            const objCount = appData.objectives.length;
+            const objList = appData.objectives || [];
+            const objCount = objList.length;
             const avgProgress = objCount > 0
-                ? Math.round(appData.objectives.reduce((acc, o) => acc + Number(o.progress || 0), 0) / objCount)
+                ? Math.round(objList.reduce((acc, o) => acc + Number(o.progress || 0), 0) / objCount)
                 : 0;
             document.getElementById('kpi-objectives').textContent = `${avgProgress}%`;
             document.getElementById('kpi-objectives-sub').textContent = `${objCount} objetivos monitorados`;
 
             const checklistItems = [
-                { clause: "4.1", label: "Contexto Interno e Externo", ok: appData.contextIssues.length > 0, tab: "4.1" },
-                { clause: "4.2", label: "Partes Interessadas & Requisitos", ok: appData.stakeholders.length > 0, tab: "4.2" },
-                { clause: "4.3", label: "Escopo Documentado do SGQ", ok: Boolean(appData.scope.statement?.trim()), tab: "4.3-4.4" },
-                { clause: "4.4", label: "Mapeamento de Processos", ok: appData.processes.length > 0, tab: "4.3-4.4" },
+                { clause: "4.1", label: "Contexto Interno e Externo", ok: ctxList.length > 0, tab: "4.1" },
+                { clause: "4.2", label: "Partes Interessadas & Requisitos", ok: stkList.length > 0, tab: "4.2" },
+                { clause: "4.3", label: "Escopo Documentado do SGQ", ok: Boolean(appData.scope?.statement?.trim()), tab: "4.3-4.4" },
+                { clause: "4.4", label: "Mapeamento de Processos", ok: (appData.processes || []).length > 0, tab: "4.3-4.4" },
                 { clause: "4.4.1", label: "SAG & Interação de Processos", ok: (appData.sagProcesses || []).length > 0, tab: "4.4.1" },
-                { clause: "5.2", label: "Política da Qualidade", ok: Boolean(appData.leadership.policy?.trim()), tab: "5" },
-                { clause: "5.3", label: "Papéis e Responsabilidades", ok: appData.roles.length > 0, tab: "5" },
-                { clause: "6.1", label: "Riscos e Oportunidades", ok: appData.risks.length > 0, tab: "6.1" },
-                { clause: "6.2", label: "Objetivos da Qualidade", ok: appData.objectives.length > 0, tab: "6.2" },
-                { clause: "6.3", label: "Planejamento de Mudanças", ok: appData.changes.length > 0, tab: "6.3" }
+                { clause: "5.2", label: "Política da Qualidade", ok: Boolean(appData.leadership?.policy?.trim()), tab: "5" },
+                { clause: "5.3", label: "Papéis e Responsabilidades", ok: (appData.roles || []).length > 0, tab: "5" },
+                { clause: "6.1", label: "Riscos e Oportunidades", ok: rskList.length > 0, tab: "6.1" },
+                { clause: "6.2", label: "Objetivos da Qualidade", ok: objList.length > 0, tab: "6.2" },
+                { clause: "6.3", label: "Planejamento de Mudanças", ok: (appData.changes || []).length > 0, tab: "6.3" }
             ];
 
             document.getElementById('complianceChecklist').innerHTML = checklistItems.map(item => `
@@ -2211,10 +1832,12 @@
         }
 
         function updateCharts() {
+            if (typeof Chart === 'undefined') return;
+
             const ctxSwot = document.getElementById('chartSwot');
             if (ctxSwot) {
                 const counts = ['Força', 'Fraqueza', 'Oportunidade', 'Ameaça'].map(q =>
-                    appData.contextIssues.filter(i => i.quadrant === q).length
+                    (appData.contextIssues || []).filter(i => i.quadrant === q).length
                 );
                 if (swotChartInstance) swotChartInstance.destroy();
                 swotChartInstance = new Chart(ctxSwot, {
@@ -2239,7 +1862,7 @@
             const ctxRisks = document.getElementById('chartRisks');
             if (ctxRisks) {
                 let crit = 0, high = 0, med = 0, low = 0;
-                appData.risks.forEach(r => {
+                (appData.risks || []).forEach(r => {
                     const score = Number(r.prob) * Number(r.impact);
                     if (score >= 15) crit++;
                     else if (score >= 10) high++;
@@ -2273,11 +1896,11 @@
             const quadFilter = document.getElementById('filterContextQuadrant')?.value || 'ALL';
             const dimFilter = document.getElementById('filterContextDimension')?.value || 'ALL';
 
-            const filtered = appData.contextIssues.filter(item => {
+            const filtered = (appData.contextIssues || []).filter(item => {
                 const matchSearch = !search ||
-                    item.description.toLowerCase().includes(search) ||
-                    item.impact.toLowerCase().includes(search) ||
-                    item.dimension.toLowerCase().includes(search);
+                    (item.description || '').toLowerCase().includes(search) ||
+                    (item.impact || '').toLowerCase().includes(search) ||
+                    (item.dimension || '').toLowerCase().includes(search);
                 const matchQuad = quadFilter === 'ALL' || item.quadrant === quadFilter;
                 const matchDim = dimFilter === 'ALL' || item.dimension === dimFilter;
                 return matchSearch && matchQuad && matchDim;
@@ -2291,6 +1914,7 @@
             ];
 
             const container = document.getElementById('swotCardsContainer');
+            if (!container) return;
             container.innerHTML = quadrants.map(q => {
                 const items = filtered.filter(i => i.quadrant === q.key);
                 return `
@@ -2318,12 +1942,13 @@
                     </div>
                 `;
             }).join('');
-            lucide.createIcons();
         }
 
         function renderStakeholders() {
             const tbody = document.getElementById('stakeholdersTableBody');
-            if (!appData.stakeholders.length) {
+            if (!tbody) return;
+            const list = appData.stakeholders || [];
+            if (!list.length) {
                 tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-xs text-slate-400">Nenhuma parte interessada cadastrada.</td></tr>`;
                 return;
             }
@@ -2332,7 +1957,7 @@
                 'Média': 'bg-amber-100 text-amber-800',
                 'Baixa': 'bg-slate-100 text-slate-700'
             };
-            tbody.innerHTML = appData.stakeholders.map(s => `
+            tbody.innerHTML = list.map(s => `
                 <tr class="hover:bg-slate-50/80 transition">
                     <td class="p-4 font-bold text-slate-900 align-top">${escapeHtml(s.name)}</td>
                     <td class="p-4 text-slate-700 align-top max-w-xs">${escapeHtml(s.requirements)}</td>
@@ -2347,20 +1972,22 @@
                     </td>
                 </tr>
             `).join('');
-            lucide.createIcons();
         }
 
         function renderScopeAndProcesses() {
-            document.getElementById('scopeStatement').value = appData.scope.statement || '';
-            document.getElementById('scopeBoundaries').value = appData.scope.boundaries || '';
-            document.getElementById('scopeExclusions').value = appData.scope.exclusions || '';
+            const scope = appData.scope || {};
+            if (document.getElementById('scopeStatement')) document.getElementById('scopeStatement').value = scope.statement || '';
+            if (document.getElementById('scopeBoundaries')) document.getElementById('scopeBoundaries').value = scope.boundaries || '';
+            if (document.getElementById('scopeExclusions')) document.getElementById('scopeExclusions').value = scope.exclusions || '';
 
             const grid = document.getElementById('processesGrid');
-            if (!appData.processes.length) {
+            if (!grid) return;
+            const list = appData.processes || [];
+            if (!list.length) {
                 grid.innerHTML = `<p class="text-xs text-slate-400 col-span-2 text-center py-4">Nenhum processo cadastrado.</p>`;
                 return;
             }
-            grid.innerHTML = appData.processes.map(p => `
+            grid.innerHTML = list.map(p => `
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
                     <div class="flex items-start justify-between gap-2">
                         <div>
@@ -2379,40 +2006,28 @@
                     </div>
                 </div>
             `).join('');
-            lucide.createIcons();
         }
 
         function saveScopeData() {
-            appData.scope.statement = document.getElementById('scopeStatement').value.trim();
-            appData.scope.boundaries = document.getElementById('scopeBoundaries').value.trim();
-            appData.scope.exclusions = document.getElementById('scopeExclusions').value.trim();
+            appData.scope = {
+                statement: document.getElementById('scopeStatement').value.trim(),
+                boundaries: document.getElementById('scopeBoundaries').value.trim(),
+                exclusions: document.getElementById('scopeExclusions').value.trim()
+            };
             saveData();
         }
 
         function selectSagNode(nodeId) {
             selectedSagProcessId = nodeId;
             document.querySelectorAll('.sag-node').forEach(el => {
-                el.classList.remove('ring-4', 'ring-cyan-500', 'bg-cyan-50');
+                el.classList.remove('ring-4', 'ring-cyan-500');
             });
             if (nodeId !== 'ALL') {
                 const target = document.getElementById(`node-${nodeId}`);
-                if (target) {
-                    target.classList.add('ring-4', 'ring-cyan-500');
-                }
+                if (target) target.classList.add('ring-4', 'ring-cyan-500');
             }
             renderSagProcesses();
-        }
-
-        function printSagFlowchart() {
-            const titleEl = document.getElementById('printFlowOrgTitle');
-            if (titleEl) {
-                titleEl.textContent = `${appData.organization.name} (${appData.organization.cycle})`;
-            }
-            document.body.classList.add('printing-flowchart');
-            window.print();
-            setTimeout(() => {
-                document.body.classList.remove('printing-flowchart');
-            }, 500);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function renderSagProcesses() {
@@ -2429,6 +2044,7 @@
             }
 
             const container = document.getElementById('sagProcessesContainer');
+            if (!container) return;
             if (!filtered.length) {
                 container.innerHTML = `<p class="text-xs text-slate-400 col-span-2 text-center py-6">Nenhum macroprocesso SAG encontrado.</p>`;
                 return;
@@ -2463,20 +2079,22 @@
                     </div>
                 </div>
             `).join('');
-            lucide.createIcons();
         }
 
         function renderLeadershipAndRoles() {
-            document.getElementById('qualityPolicyText').value = appData.leadership.policy || '';
-            document.getElementById('leadershipEvidence').value = appData.leadership.evidence || '';
-            document.getElementById('policyCommunication').value = appData.leadership.communication || '';
+            const lead = appData.leadership || {};
+            if (document.getElementById('qualityPolicyText')) document.getElementById('qualityPolicyText').value = lead.policy || '';
+            if (document.getElementById('leadershipEvidence')) document.getElementById('leadershipEvidence').value = lead.evidence || '';
+            if (document.getElementById('policyCommunication')) document.getElementById('policyCommunication').value = lead.communication || '';
 
             const tbody = document.getElementById('rolesTableBody');
-            if (!appData.roles.length) {
+            if (!tbody) return;
+            const list = appData.roles || [];
+            if (!list.length) {
                 tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Nenhum papel organizacional cadastrado.</td></tr>`;
                 return;
             }
-            tbody.innerHTML = appData.roles.map(r => `
+            tbody.innerHTML = list.map(r => `
                 <tr class="hover:bg-slate-50/80">
                     <td class="p-3.5 font-bold text-slate-900 align-top">${escapeHtml(r.role)}</td>
                     <td class="p-3.5 text-slate-700 align-top">${escapeHtml(r.responsibilities)}</td>
@@ -2488,13 +2106,14 @@
                     </td>
                 </tr>
             `).join('');
-            lucide.createIcons();
         }
 
         function saveLeadershipData() {
-            appData.leadership.policy = document.getElementById('qualityPolicyText').value.trim();
-            appData.leadership.evidence = document.getElementById('leadershipEvidence').value.trim();
-            appData.leadership.communication = document.getElementById('policyCommunication').value.trim();
+            appData.leadership = {
+                policy: document.getElementById('qualityPolicyText').value.trim(),
+                evidence: document.getElementById('leadershipEvidence').value.trim(),
+                communication: document.getElementById('policyCommunication').value.trim()
+            };
             saveData();
         }
 
@@ -2509,7 +2128,7 @@
             const typeFilter = document.getElementById('filterRiskType')?.value || 'ALL';
             const levelFilter = document.getElementById('filterRiskLevel')?.value || 'ALL';
 
-            const filtered = appData.risks.filter(r => {
+            const filtered = (appData.risks || []).filter(r => {
                 const score = Number(r.prob) * Number(r.impact);
                 const level = getRiskLevelInfo(score).label;
                 const matchType = typeFilter === 'ALL' || r.type === typeFilter;
@@ -2518,6 +2137,7 @@
             });
 
             const tbody = document.getElementById('risksTableBody');
+            if (!tbody) return;
             if (!filtered.length) {
                 tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-xs text-slate-400">Nenhum risco ou oportunidade encontrado.</td></tr>`;
                 return;
@@ -2551,16 +2171,17 @@
                     </tr>
                 `;
             }).join('');
-            lucide.createIcons();
         }
 
         function renderObjectives() {
             const grid = document.getElementById('objectivesGrid');
-            if (!appData.objectives.length) {
+            if (!grid) return;
+            const list = appData.objectives || [];
+            if (!list.length) {
                 grid.innerHTML = `<p class="text-xs text-slate-400 col-span-2 text-center py-6">Nenhum objetivo da qualidade cadastrado.</p>`;
                 return;
             }
-            grid.innerHTML = appData.objectives.map(o => {
+            grid.innerHTML = list.map(o => {
                 const prog = Math.min(100, Math.max(0, Number(o.progress || 0)));
                 return `
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
@@ -2592,16 +2213,17 @@
                     </div>
                 `;
             }).join('');
-            lucide.createIcons();
         }
 
         function renderChanges() {
             const grid = document.getElementById('changesGrid');
-            if (!appData.changes.length) {
+            if (!grid) return;
+            const list = appData.changes || [];
+            if (!list.length) {
                 grid.innerHTML = `<p class="text-xs text-slate-400 col-span-2 text-center py-6">Nenhuma mudança planejada registrada.</p>`;
                 return;
             }
-            grid.innerHTML = appData.changes.map(c => `
+            grid.innerHTML = list.map(c => `
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div>
@@ -2622,7 +2244,6 @@
                     </div>
                 </div>
             `).join('');
-            lucide.createIcons();
         }
 
         function renderKpis() {
@@ -2631,7 +2252,7 @@
             const currentFilter = procSelect ? procSelect.value : 'ALL';
 
             if (procSelect) {
-                const procs = [...new Set(list.map(k => k.process))];
+                const procs = [...new Set(list.map(k => k.process).filter(Boolean))];
                 procSelect.innerHTML = `<option value="ALL">Todos os Processos</option>` +
                     procs.map(p => `<option value="${escapeHtml(p)}" ${p === currentFilter ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('');
             }
@@ -2671,64 +2292,74 @@
 
             const filtered = currentFilter === 'ALL' ? list : list.filter(k => k.process === currentFilter);
             const grid = document.getElementById('kpisGrid');
-            if (!filtered.length) {
-                grid.innerHTML = `<p class="text-xs text-slate-400 col-span-2 text-center py-6">Nenhum indicador cadastrado.</p>`;
-            } else {
-                grid.innerHTML = filtered.map(k => {
-                    const lastVal = (k.months && k.months.length) ? Number(k.months[k.months.length - 1]) : 0;
-                    const ok = k.direction === 'lower' ? lastVal <= Number(k.target) : lastVal >= Number(k.target);
-                    return `
-                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
-                            <div class="flex items-start justify-between gap-2">
-                                <div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-[11px] font-bold">${escapeHtml(k.process)}</span>
-                                        <span class="text-xs text-slate-500">${escapeHtml(k.frequency)} • ${escapeHtml(k.owner)}</span>
+            if (grid) {
+                if (!filtered.length) {
+                    grid.innerHTML = `<p class="text-xs text-slate-400 col-span-2 text-center py-6">Nenhum indicador cadastrado.</p>`;
+                } else {
+                    grid.innerHTML = filtered.map(k => {
+                        const lastVal = (k.months && k.months.length) ? Number(k.months[k.months.length - 1]) : 0;
+                        const ok = k.direction === 'lower' ? lastVal <= Number(k.target) : lastVal >= Number(k.target);
+                        return `
+                            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-[11px] font-bold">${escapeHtml(k.process)}</span>
+                                            <span class="text-xs text-slate-500">${escapeHtml(k.frequency)} • ${escapeHtml(k.owner)}</span>
+                                        </div>
+                                        <h4 class="text-base font-bold text-slate-900 mt-1">${escapeHtml(k.name)}</h4>
                                     </div>
-                                    <h4 class="text-base font-bold text-slate-900 mt-1">${escapeHtml(k.name)}</h4>
+                                    <div class="flex gap-1">
+                                        <button onclick="openKpiModal('${k.id}')" class="p-1.5 text-slate-400 hover:text-teal-600 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                        <button onclick="deleteItem('sgqIndicators', '${k.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                    </div>
                                 </div>
-                                <div class="flex gap-1">
-                                    <button onclick="openKpiModal('${k.id}')" class="p-1.5 text-slate-400 hover:text-teal-600 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                                    <button onclick="deleteItem('sgqIndicators', '${k.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                <p class="text-xs text-slate-500"><strong>Fórmula:</strong> ${escapeHtml(k.formula)}</p>
+                                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                    <div>
+                                        <span class="text-[11px] text-slate-500 block">Último Resultado</span>
+                                        <span class="text-lg font-extrabold ${ok ? 'text-emerald-700' : 'text-amber-700'}">${lastVal} ${escapeHtml(k.unit)}</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-[11px] text-slate-500 block">Meta (${k.direction === 'lower' ? '≤' : '≥'})</span>
+                                        <span class="text-sm font-bold text-slate-800">${k.target} ${escapeHtml(k.unit)}</span>
+                                    </div>
                                 </div>
                             </div>
-                            <p class="text-xs text-slate-500"><strong>Fórmula:</strong> ${escapeHtml(k.formula)}</p>
-                            <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100">
-                                <div>
-                                    <span class="text-[11px] text-slate-500 block">Último Resultado</span>
-                                    <span class="text-lg font-extrabold ${ok ? 'text-emerald-700' : 'text-amber-700'}">${lastVal} ${escapeHtml(k.unit)}</span>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-[11px] text-slate-500 block">Meta (${k.direction === 'lower' ? '≤' : '≥'})</span>
-                                    <span class="text-sm font-bold text-slate-800">${k.target} ${escapeHtml(k.unit)}</span>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                        `;
+                    }).join('');
+                }
             }
             updateKpiHistoryChart();
-            lucide.createIcons();
         }
 
         function updateKpiHistoryChart() {
+            if (typeof Chart === 'undefined') return;
             const canvas = document.getElementById('chartKpiHistory');
             const select = document.getElementById('selectKpiChart');
             if (!canvas || !select) return;
-            const kpi = (appData.sgqIndicators || []).find(k => k.id === select.value) || (appData.sgqIndicators || [])[0];
-            if (!kpi) return;
+            const list = appData.sgqIndicators || [];
+            const kpi = list.find(k => k.id === select.value) || list[0];
+            if (!kpi) {
+                if (kpiHistoryChartInstance) {
+                    kpiHistoryChartInstance.destroy();
+                    kpiHistoryChartInstance = null;
+                }
+                return;
+            }
 
             document.getElementById('kpiChartSubtitle').textContent = `Processo: ${kpi.process} • Meta: ${kpi.direction === 'lower' ? '≤' : '≥'} ${kpi.target} ${kpi.unit}`;
 
             if (kpiHistoryChartInstance) kpiHistoryChartInstance.destroy();
+            const months = (kpi.months && kpi.months.length) ? kpi.months : [0];
             kpiHistoryChartInstance = new Chart(canvas, {
                 type: 'line',
                 data: {
-                    labels: ['Mês 1', 'Mês 2', 'Mês 3', 'Mês 4', 'Mês 5', 'Mês 6'],
+                    labels: months.map((_, idx) => `Mês ${idx + 1}`),
                     datasets: [
                         {
                             label: `Resultado (${kpi.unit})`,
-                            data: kpi.months || [],
+                            data: months,
                             borderColor: '#0d9488',
                             backgroundColor: 'rgba(13, 148, 136, 0.12)',
                             fill: true,
@@ -2737,7 +2368,7 @@
                         },
                         {
                             label: `Meta (${kpi.target} ${kpi.unit})`,
-                            data: Array((kpi.months || []).length).fill(Number(kpi.target)),
+                            data: Array(months.length).fill(Number(kpi.target)),
                             borderColor: '#f59e0b',
                             borderDash: [6, 4],
                             pointRadius: 0,
@@ -2750,6 +2381,560 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
                 }
+            });
+        }
+
+        // =========================================================================
+        // 3. PRINT ENTIRE ANALYSIS IN A SINGLE DOCUMENT (AUDITOR READY - PAGE BY ITEM)
+        // =========================================================================
+        function buildSwotChartDataUrl() {
+            const counts = ['Força', 'Fraqueza', 'Oportunidade', 'Ameaça'].map(q =>
+                (appData.contextIssues || []).filter(i => i.quadrant === q).length
+            );
+            const total = counts.reduce((a, b) => a + b, 0);
+            const canvas = document.createElement('canvas');
+            canvas.width = 560;
+            canvas.height = 230;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const labels = ['Forças (Interno +)', 'Fraquezas (Interno -)', 'Oportunidades (Externo +)', 'Ameaças (Externo -)'];
+            const colors = ['#10b981', '#f43f5e', '#3b82f6', '#f59e0b'];
+            const maxVal = Math.max(...counts, 1);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.fillText('Distribuição Quantitativa SWOT (Item 4.1)', 14, 24);
+
+            counts.forEach((val, idx) => {
+                const y = 44 + idx * 42;
+                const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+
+                ctx.fillStyle = '#334155';
+                ctx.font = '600 11px sans-serif';
+                ctx.fillText(labels[idx], 14, y + 13);
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.fillRect(195, y, 260, 18);
+
+                ctx.fillStyle = colors[idx];
+                const barW = total > 0 ? Math.max(6, Math.round((val / maxVal) * 260)) : 0;
+                ctx.fillRect(195, y, barW, 18);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.fillText(`${val} (${pct}%)`, 466, y + 13);
+            });
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function buildKpiChartDataUrl(kpi) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 480;
+            canvas.height = 190;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const vals = (kpi.months && kpi.months.length) ? kpi.months.map(Number) : [0];
+            const target = Number(kpi.target || 0);
+            const allVals = [...vals, target];
+            const minV = Math.min(...allVals) * 0.92;
+            const maxV = Math.max(...allVals) * 1.06 || 10;
+            const range = (maxV - minV) || 1;
+
+            const padL = 46, padR = 20, padT = 32, padB = 28;
+            const plotW = canvas.width - padL - padR;
+            const plotH = canvas.height - padT - padB;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText(`${kpi.name} (${kpi.process}) — Meta: ${kpi.direction === 'lower' ? '≤' : '≥'} ${target}${kpi.unit}`, 12, 18);
+
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let g = 0; g <= 3; g++) {
+                const gy = padT + (plotH / 3) * g;
+                ctx.beginPath();
+                ctx.moveTo(padL, gy);
+                ctx.lineTo(padL + plotW, gy);
+                ctx.stroke();
+
+                const labelVal = (maxV - (range / 3) * g).toFixed(1);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px sans-serif';
+                ctx.fillText(labelVal, 6, gy + 3);
+            }
+
+            const targetY = padT + plotH - ((target - minV) / range) * plotH;
+            ctx.save();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 1.8;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(padL, targetY);
+            ctx.lineTo(padL + plotW, targetY);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.strokeStyle = '#0d9488';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            vals.forEach((v, i) => {
+                const px = padL + (vals.length === 1 ? plotW / 2 : (i / (vals.length - 1)) * plotW);
+                const py = padT + plotH - ((v - minV) / range) * plotH;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+
+            vals.forEach((v, i) => {
+                const px = padL + (vals.length === 1 ? plotW / 2 : (i / (vals.length - 1)) * plotW);
+                const py = padT + plotH - ((v - minV) / range) * plotH;
+
+                ctx.fillStyle = '#0d9488';
+                ctx.beginPath();
+                ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 9.5px sans-serif';
+                ctx.fillText(`${v}`, px - 10, py - 7);
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = '9.5px sans-serif';
+                ctx.fillText(`M${i + 1}`, px - 8, padT + plotH + 16);
+            });
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function printPageHeaderHtml(org, todayStr, sectionTitle) {
+            return `
+                <div class="print-header-bar">
+                    <div>
+                        <div style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; color: #1d4ed8; letter-spacing: 0.04em;">
+                            Sistema de Gestão da Qualidade • ABNT NBR ISO 9001:2015
+                        </div>
+                        <div style="font-size: 13px; font-weight: 800; color: #0f172a;">${escapeHtml(org.name)}</div>
+                    </div>
+                    <div style="text-align: right; font-size: 10px; color: #475569;">
+                        <div><strong>Ciclo:</strong> ${escapeHtml(org.cycle)} | <strong>Revisão:</strong> ${escapeHtml(org.lastReview)}</div>
+                        <div><strong>Emissão Auditoria:</strong> ${todayStr}</div>
+                    </div>
+                </div>
+                <h2 style="font-size: 13.5px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 6px 10px; border-radius: 4px; margin-bottom: 10px;">
+                    ${sectionTitle}
+                </h2>
+            `;
+        }
+
+        function cleanupPrintMode() {
+            document.body.classList.remove('printing-full-report');
+        }
+        window.addEventListener('afterprint', cleanupPrintMode);
+
+        function printFullAnalysis() {
+            const container = document.getElementById('fullReportPrintArea');
+            if (!container) return;
+
+            const org = appData.organization || {};
+            const todayStr = new Date().toLocaleDateString('pt-BR');
+            const swotChartImg = buildSwotChartDataUrl();
+
+            // Clone flowchart without duplicate DOM IDs so print styles apply cleanly
+            const origBoard = document.getElementById('sagFlowchartBoard');
+            let flowchartBoardHtml = '';
+            if (origBoard) {
+                const clonedBoard = origBoard.cloneNode(true);
+                clonedBoard.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                flowchartBoardHtml = clonedBoard.outerHTML;
+            }
+
+            const swotGroups = ['Força', 'Fraqueza', 'Oportunidade', 'Ameaça'].map(q => {
+                const items = (appData.contextIssues || []).filter(i => i.quadrant === q);
+                return `
+                    <div class="print-section-block" style="margin-bottom: 10px;">
+                        <h4 style="font-size: 11.5px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px;">${q}s (${items.length})</h4>
+                        ${items.length === 0 ? '<p style="font-size: 10.5px; color: #64748b;">Nenhum registro.</p>' : `
+                            <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 18%;">Dimensão</th>
+                                        <th style="width: 34%;">Descrição da Questão</th>
+                                        <th style="width: 26%;">Impacto no SGQ</th>
+                                        <th style="width: 22%;">Monitoramento</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${items.map(i => `
+                                        <tr>
+                                            <td>${escapeHtml(i.dimension)}</td>
+                                            <td><strong>${escapeHtml(i.description)}</strong></td>
+                                            <td>${escapeHtml(i.impact)}</td>
+                                            <td>${escapeHtml(i.monitoring)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `}
+                    </div>
+                `;
+            }).join('');
+
+            const kpiChartsHtml = (appData.sgqIndicators || []).map(k => {
+                const imgUrl = buildKpiChartDataUrl(k);
+                return `
+                    <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; background: #ffffff;">
+                        <img src="${imgUrl}" alt="${escapeHtml(k.name)}" style="width: 100%; height: auto; display: block;">
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div style="font-family: 'Inter', sans-serif; color: #0f172a; line-height: 1.38;">
+
+                    <!-- PÁGINA 1: CAPA EXECUTIVA + REQUISITO 4.1 (CONTEXTO & GRÁFICO SWOT) -->
+                    <div class="print-page">
+                        <div style="border: 1.5px solid #0f172a; border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; background: #f8fafc;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+                                <div>
+                                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #1d4ed8; letter-spacing: 0.05em;">
+                                        Dossiê Auditável • ABNT NBR ISO 9001:2015 (Requisitos 4.1 ao 6.3)
+                                    </div>
+                                    <h1 style="font-size: 18px; font-weight: 800; margin: 2px 0;">RELATÓRIO DE ANÁLISE DE CONTEXTO E PLANEJAMENTO DO SGQ</h1>
+                                    <div style="font-size: 12px; font-weight: 700; color: #1e293b;">${escapeHtml(org.name)}</div>
+                                </div>
+                                <div style="text-align: right; font-size: 10.5px; color: #334155; flex-shrink: 0;">
+                                    <div><strong>Ciclo:</strong> ${escapeHtml(org.cycle)}</div>
+                                    <div><strong>Revisão:</strong> ${escapeHtml(org.lastReview)}</div>
+                                    <div><strong>Emissão:</strong> ${todayStr}</div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid #cbd5e1; font-size: 10.5px; color: #334155;">
+                                <strong>Responsável / Comitê:</strong> ${escapeHtml(org.reviewer)}
+                            </div>
+                        </div>
+
+                        <h2 style="font-size: 13.5px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 6px 10px; border-radius: 4px; margin-bottom: 10px;">
+                            1. Entendendo a Organização e seu Contexto (Requisito 4.1 — Matriz SWOT/PESTEL)
+                        </h2>
+
+                        <div class="print-section-block" style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; margin-bottom: 12px; background: #ffffff; display: flex; justify-content: center;">
+                            <img src="${swotChartImg}" alt="Gráfico Distribuição SWOT" style="max-width: 500px; width: 100%; height: auto;">
+                        </div>
+
+                        ${swotGroups}
+                    </div>
+
+                    <!-- PÁGINA 2: REQUISITO 4.2 (PARTES INTERESSADAS) -->
+                    <div class="print-page">
+                        ${printPageHeaderHtml(org, todayStr, "2. Necessidades e Expectativas de Partes Interessadas (Requisito 4.2)")}
+                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 18%;">Parte Interessada</th>
+                                    <th style="width: 34%;">Necessidades e Expectativas</th>
+                                    <th style="width: 10%;">Influência</th>
+                                    <th style="width: 26%;">Monitoramento</th>
+                                    <th style="width: 12%;">Frequência</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(appData.stakeholders || []).map(s => `
+                                    <tr>
+                                        <td><strong>${escapeHtml(s.name)}</strong></td>
+                                        <td>${escapeHtml(s.requirements)}</td>
+                                        <td>${escapeHtml(s.influence)}</td>
+                                        <td>${escapeHtml(s.monitoring)}</td>
+                                        <td>${escapeHtml(s.frequency)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- PÁGINA 3: REQUISITOS 4.3 E 4.4 (ESCOPO DO SGQ & MAPEAMENTO DE PROCESSOS) -->
+                    <div class="print-page">
+                        ${printPageHeaderHtml(org, todayStr, "3. Escopo do Sistema de Gestão da Qualidade e Processos (Requisitos 4.3 e 4.4)")}
+                        <div class="print-section-block">
+                            <h3 style="font-size: 12px; font-weight: 700; color: #1e3a8a; margin-bottom: 5px;">3.1 Determinação do Escopo do SGQ (Item 4.3)</h3>
+                            <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                                <tbody>
+                                    <tr>
+                                        <th style="width: 24%; text-align: left;">Declaração do Escopo</th>
+                                        <td>${escapeHtml(appData.scope?.statement)}</td>
+                                    </tr>
+                                    <tr>
+                                        <th style="text-align: left;">Limites Físicos e Organizacionais</th>
+                                        <td>${escapeHtml(appData.scope?.boundaries)}</td>
+                                    </tr>
+                                    <tr>
+                                        <th style="text-align: left;">Aplicabilidade / Exclusões</th>
+                                        <td>${escapeHtml(appData.scope?.exclusions)}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="print-section-block" style="margin-top: 14px;">
+                            <h3 style="font-size: 12px; font-weight: 700; color: #1e3a8a; margin-bottom: 5px;">3.2 Processos Gerais do SGQ (Item 4.4)</h3>
+                            <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 22%;">Processo / Dono</th>
+                                        <th style="width: 26%;">Entradas Requeridas</th>
+                                        <th style="width: 26%;">Saídas Esperadas</th>
+                                        <th style="width: 26%;">Indicadores (KPIs)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${(appData.processes || []).map(p => `
+                                        <tr>
+                                            <td><strong>${escapeHtml(p.name)}</strong><br><span style="color:#475569;">Dono: ${escapeHtml(p.owner)}</span></td>
+                                            <td>${escapeHtml(p.inputs)}</td>
+                                            <td>${escapeHtml(p.outputs)}</td>
+                                            <td>${escapeHtml(p.kpis)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- PÁGINA 4: REQUISITO 4.4.1 (DIAGRAMA DE INTERAÇÃO SAG + DETALHAMENTO DOS PROCESSOS) -->
+                    <div class="print-page">
+                        ${printPageHeaderHtml(org, todayStr, "4. SAG e seus Processos — Diagrama de Interações e Requisitos (Item 4.4.1 a–h)")}
+                        <div class="print-section-block">
+                            <h3 style="font-size: 11.5px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px;">4.1 Diagrama Esquemático de Sequência e Interação dos Processos (4.4.1 b)</h3>
+                            <div class="print-flowchart-wrapper">
+                                ${flowchartBoardHtml}
+                            </div>
+                        </div>
+
+                        <div class="print-section-block">
+                            <h3 style="font-size: 11.5px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px;">4.2 Matriz Normativa por Macroprocesso (4.4.1 a–h / 4.4.2)</h3>
+                            <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 16%;">Processo / Dono</th>
+                                        <th style="width: 20%;">Entradas & Saídas (4.4.1 a)</th>
+                                        <th style="width: 24%;">Sequência & Interação (4.4.1 b)</th>
+                                        <th style="width: 22%;">Critérios & Riscos (4.4.1 c/f)</th>
+                                        <th style="width: 18%;">Docs / Registros</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${(appData.sagProcesses || []).map(p => `
+                                        <tr>
+                                            <td><strong>${escapeHtml(p.name)}</strong><br><span style="color:#475569;">Resp.: ${escapeHtml(p.owner)}</span></td>
+                                            <td><strong>In:</strong> ${escapeHtml(p.inputs)}<br><strong>Out:</strong> ${escapeHtml(p.outputs)}</td>
+                                            <td>${escapeHtml(p.sequence)}</td>
+                                            <td><strong>KPIs:</strong> ${escapeHtml(p.criteria)}<br><strong>Riscos:</strong> ${escapeHtml(p.risks)}</td>
+                                            <td>${escapeHtml(p.docs)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- PÁGINA 5: REQUISITOS 5.1 A 5.3 (LIDERANÇA, POLÍTICA E PAPÉIS) -->
+                    <div class="print-page">
+                        ${printPageHeaderHtml(org, todayStr, "5. Liderança, Política da Qualidade e Papéis Organizacionais (Requisitos 5.1 a 5.3)")}
+                        <div class="print-section-block">
+                            <h3 style="font-size: 12px; font-weight: 700; color: #1e3a8a; margin-bottom: 5px;">5.1 Comprometimento e Política da Qualidade (Itens 5.1 e 5.2)</h3>
+                            <table class="print-table" style="width: 100%; border-collapse: collapse; margin-bottom: 12px;">
+                                <tbody>
+                                    <tr>
+                                        <th style="width: 24%; text-align: left;">Política da Qualidade (5.2.1)</th>
+                                        <td><em>"${escapeHtml(appData.leadership?.policy)}"</em></td>
+                                    </tr>
+                                    <tr>
+                                        <th style="text-align: left;">Evidências de Liderança (5.1)</th>
+                                        <td>${escapeHtml(appData.leadership?.evidence)}</td>
+                                    </tr>
+                                    <tr>
+                                        <th style="text-align: left;">Comunicação da Política (5.2.2)</th>
+                                        <td>${escapeHtml(appData.leadership?.communication)}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="print-section-block">
+                            <h3 style="font-size: 12px; font-weight: 700; color: #1e3a8a; margin-bottom: 5px;">5.2 Papéis, Responsabilidades e Autoridades (Item 5.3)</h3>
+                            <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 22%;">Cargo / Papel (5.3)</th>
+                                        <th style="width: 36%;">Responsabilidades no SGQ</th>
+                                        <th style="width: 30%;">Autoridades</th>
+                                        <th style="width: 12%;">Item ISO</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${(appData.roles || []).map(r => `
+                                        <tr>
+                                            <td><strong>${escapeHtml(r.role)}</strong></td>
+                                            <td>${escapeHtml(r.responsibilities)}</td>
+                                            <td>${escapeHtml(r.authorities)}</td>
+                                            <td>${escapeHtml(r.isoClause)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- PÁGINA 6: REQUISITO 6.1 (RISCOS E OPORTUNIDADES) -->
+                    <div class="print-page">
+                        ${printPageHeaderHtml(org, todayStr, "6. Ações para Abordar Riscos e Oportunidades (Requisito 6.1)")}
+                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 14%;">Tipo / Origem</th>
+                                    <th style="width: 26%;">Descrição</th>
+                                    <th style="width: 10%;">P×I / Nível</th>
+                                    <th style="width: 28%;">Ação Planejada & Estratégia</th>
+                                    <th style="width: 12%;">Resp. / Prazo</th>
+                                    <th style="width: 10%;">Eficácia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(appData.risks || []).map(r => {
+                                    const score = Number(r.prob) * Number(r.impact);
+                                    const lvl = getRiskLevelInfo(score).label;
+                                    return `
+                                        <tr>
+                                            <td><strong>${escapeHtml(r.type)}</strong><br>${escapeHtml(r.origin)}</td>
+                                            <td>${escapeHtml(r.description)}</td>
+                                            <td>${r.prob}×${r.impact}=${score}<br><strong>${lvl}</strong></td>
+                                            <td><strong>[${escapeHtml(r.strategy)}]</strong> ${escapeHtml(r.action)}</td>
+                                            <td>${escapeHtml(r.owner)}<br>${escapeHtml(r.deadline)}</td>
+                                            <td>${escapeHtml(r.effectiveness)}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- PÁGINA 7: REQUISITO 6.2 (OBJETIVOS DA QUALIDADE) -->
+                    <div class="print-page">
+                        ${printPageHeaderHtml(org, todayStr, "7. Objetivos da Qualidade e Planejamento para Alcançá-los (Requisito 6.2)")}
+                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 22%;">Objetivo</th>
+                                    <th style="width: 20%;">Indicador</th>
+                                    <th style="width: 14%;">Base → Meta</th>
+                                    <th style="width: 24%;">Recursos e Ações</th>
+                                    <th style="width: 12%;">Resp. / Prazo</th>
+                                    <th style="width: 8%;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(appData.objectives || []).map(o => `
+                                    <tr>
+                                        <td><strong>${escapeHtml(o.title)}</strong></td>
+                                        <td>${escapeHtml(o.indicator)}</td>
+                                        <td>${escapeHtml(o.baseline)} → <strong>${escapeHtml(o.target)}</strong></td>
+                                        <td>${escapeHtml(o.resources)}</td>
+                                        <td>${escapeHtml(o.owner)}<br>${escapeHtml(o.deadline)}</td>
+                                        <td><strong>${o.progress}%</strong></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- PÁGINA 8: REQUISITO 6.3 (PLANEJAMENTO DE MUDANÇAS) -->
+                    <div class="print-page">
+                        ${printPageHeaderHtml(org, todayStr, "8. Planejamento de Mudanças no SGQ (Requisito 6.3)")}
+                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">Mudança / Status</th>
+                                    <th style="width: 24%;">Propósito & Consequências</th>
+                                    <th style="width: 24%;">Integridade do SGQ</th>
+                                    <th style="width: 20%;">Recursos</th>
+                                    <th style="width: 12%;">Responsável</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(appData.changes || []).map(c => `
+                                    <tr>
+                                        <td><strong>${escapeHtml(c.title)}</strong><br>Status: ${escapeHtml(c.status)}</td>
+                                        <td><strong>Prop.:</strong> ${escapeHtml(c.purpose)}<br><strong>Cons.:</strong> ${escapeHtml(c.consequences)}</td>
+                                        <td>${escapeHtml(c.integrity)}</td>
+                                        <td>${escapeHtml(c.resources)}</td>
+                                        <td>${escapeHtml(c.owner)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- PÁGINA 9: INDICADORES DO SGQ (TABELA + GRÁFICOS DE EVOLUÇÃO DOS KPIs) -->
+                    <div class="print-page">
+                        ${printPageHeaderHtml(org, todayStr, "9. Indicadores de Desempenho do SGQ — Resultados e Gráficos (Itens 4.4.1 c / 6.2 / 9.1)")}
+
+                        <div class="print-section-block">
+                            <table class="print-table" style="width: 100%; border-collapse: collapse; margin-bottom: 14px;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 20%;">Indicador / Processo</th>
+                                        <th style="width: 26%;">Fórmula de Cálculo</th>
+                                        <th style="width: 12%;">Meta</th>
+                                        <th style="width: 12%;">Último Valor</th>
+                                        <th style="width: 18%;">Série Histórica</th>
+                                        <th style="width: 12%;">Responsável</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${(appData.sgqIndicators || []).map(k => {
+                                        const lastVal = (k.months && k.months.length) ? k.months[k.months.length - 1] : 0;
+                                        return `
+                                            <tr>
+                                                <td><strong>${escapeHtml(k.name)}</strong><br>${escapeHtml(k.process)}</td>
+                                                <td>${escapeHtml(k.formula)}</td>
+                                                <td>${k.direction === 'lower' ? '≤' : '≥'} ${k.target} ${escapeHtml(k.unit)}</td>
+                                                <td><strong>${lastVal} ${escapeHtml(k.unit)}</strong></td>
+                                                <td>${(k.months || []).join(' • ')}</td>
+                                                <td>${escapeHtml(k.owner)}</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="print-section-block">
+                            <h3 style="font-size: 12px; font-weight: 700; color: #1e3a8a; margin-bottom: 8px;">9.1 Evolução Gráfica dos Indicadores (KPIs)</h3>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                                ${kpiChartsHtml}
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 26px; padding-top: 12px; border-top: 1px solid #94a3b8; display: flex; justify-content: space-between; font-size: 10.5px; color: #475569;">
+                            <div>__________________________________________<br>Coordenação da Qualidade / SGQ</div>
+                            <div>__________________________________________<br>Aprovação Alta Direção</div>
+                        </div>
+                    </div>
+
+                </div>
+            `;
+
+            document.body.classList.add('printing-full-report');
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    window.print();
+                }, 120);
             });
         }
 
@@ -3661,16 +3846,22 @@
             try {
                 const wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([appData.organization]), "Organizacao");
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.contextIssues), "4.1_Contexto_SWOT");
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.stakeholders), "4.2_Partes_Interessadas");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.contextIssues || []), "4.1_Contexto_SWOT");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.stakeholders || []), "4.2_Partes_Interessadas");
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([appData.scope]), "4.3_Escopo");
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.processes), "4.4_Processos");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.processes || []), "4.4_Processos");
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.sagProcesses || []), "4.4.1_SAG_Processos");
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([appData.leadership]), "5.1_5.2_Lideranca");
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.roles), "5.3_Papeis");
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.risks), "6.1_Riscos_Oportunidades");
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.objectives), "6.2_Objetivos");
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.changes), "6.3_Mudancas");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.roles || []), "5.3_Papeis");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.risks || []), "6.1_Riscos_Oportunidades");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.objectives || []), "6.2_Objetivos");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.changes || []), "6.3_Mudancas");
+
+                const kpisForSheet = (appData.sgqIndicators || []).map(k => ({
+                    ...k,
+                    months: Array.isArray(k.months) ? k.months.join(', ') : (k.months || '')
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kpisForSheet), "KPI_Indicadores");
 
                 const safeName = (appData.organization.name || 'Analise_Contexto').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
                 XLSX.writeFile(wb, `${safeName}_ISO9001.xlsx`);
@@ -3681,9 +3872,27 @@
             }
         }
 
+        function findSheetByKeywords(wb, keywords) {
+            const names = wb.SheetNames || [];
+            for (const kw of keywords) {
+                const exact = names.find(n => n.toLowerCase() === kw.toLowerCase());
+                if (exact) return wb.Sheets[exact];
+            }
+            for (const kw of keywords) {
+                const partial = names.find(n => n.toLowerCase().includes(kw.toLowerCase()));
+                if (partial) return wb.Sheets[partial];
+            }
+            return null;
+        }
+
         function handleExcelImport(event) {
             const file = event.target.files?.[0];
             if (!file) return;
+
+            if (typeof XLSX === 'undefined') {
+                showToast("Biblioteca de leitura Excel indisponível offline. Verifique sua conexão.", "error");
+                return;
+            }
 
             const reader = new FileReader();
             reader.onload = function (e) {
@@ -3691,35 +3900,120 @@
                     const data = new Uint8Array(e.target.result);
                     const wb = XLSX.read(data, { type: 'array' });
 
+                    if (!wb.SheetNames || wb.SheetNames.length === 0) {
+                        throw new Error("Planilha vazia.");
+                    }
+
                     syncCurrentAnalysisToHistory();
                     activeAnalysisId = 'ANL-' + Date.now();
+                    let importedCount = 0;
 
-                    if (wb.Sheets["Organizacao"]) {
-                        const orgRows = XLSX.utils.sheet_to_json(wb.Sheets["Organizacao"]);
-                        if (orgRows[0]) appData.organization = { ...appData.organization, ...orgRows[0] };
+                    const sheetOrg = findSheetByKeywords(wb, ["Organizacao", "Organização"]);
+                    if (sheetOrg) {
+                        const rows = XLSX.utils.sheet_to_json(sheetOrg, { defval: "" });
+                        if (rows[0]) {
+                            appData.organization = { ...appData.organization, ...rows[0] };
+                            importedCount++;
+                        }
                     }
-                    if (wb.Sheets["4.1_Contexto_SWOT"]) appData.contextIssues = XLSX.utils.sheet_to_json(wb.Sheets["4.1_Contexto_SWOT"]);
-                    if (wb.Sheets["4.2_Partes_Interessadas"]) appData.stakeholders = XLSX.utils.sheet_to_json(wb.Sheets["4.2_Partes_Interessadas"]);
-                    if (wb.Sheets["4.3_Escopo"]) {
-                        const sc = XLSX.utils.sheet_to_json(wb.Sheets["4.3_Escopo"]);
-                        if (sc[0]) appData.scope = { ...appData.scope, ...sc[0] };
-                    }
-                    if (wb.Sheets["4.4_Processos"]) appData.processes = XLSX.utils.sheet_to_json(wb.Sheets["4.4_Processos"]);
-                    if (wb.Sheets["4.4.1_SAG_Processos"]) appData.sagProcesses = XLSX.utils.sheet_to_json(wb.Sheets["4.4.1_SAG_Processos"]);
-                    if (wb.Sheets["5.1_5.2_Lideranca"]) {
-                        const ld = XLSX.utils.sheet_to_json(wb.Sheets["5.1_5.2_Lideranca"]);
-                        if (ld[0]) appData.leadership = { ...appData.leadership, ...ld[0] };
-                    }
-                    if (wb.Sheets["5.3_Papeis"]) appData.roles = XLSX.utils.sheet_to_json(wb.Sheets["5.3_Papeis"]);
-                    if (wb.Sheets["6.1_Riscos_Oportunidades"]) appData.risks = XLSX.utils.sheet_to_json(wb.Sheets["6.1_Riscos_Oportunidades"]);
-                    if (wb.Sheets["6.2_Objetivos"]) appData.objectives = XLSX.utils.sheet_to_json(wb.Sheets["6.2_Objetivos"]);
-                    if (wb.Sheets["6.3_Mudancas"]) appData.changes = XLSX.utils.sheet_to_json(wb.Sheets["6.3_Mudancas"]);
 
+                    const sheetCtx = findSheetByKeywords(wb, ["4.1_Contexto_SWOT", "4.1", "Contexto", "SWOT"]);
+                    if (sheetCtx) {
+                        appData.contextIssues = XLSX.utils.sheet_to_json(sheetCtx, { defval: "" });
+                        importedCount++;
+                    }
+
+                    const sheetStk = findSheetByKeywords(wb, ["4.2_Partes_Interessadas", "4.2", "Partes"]);
+                    if (sheetStk) {
+                        appData.stakeholders = XLSX.utils.sheet_to_json(sheetStk, { defval: "" });
+                        importedCount++;
+                    }
+
+                    const sheetScope = findSheetByKeywords(wb, ["4.3_Escopo", "4.3", "Escopo"]);
+                    if (sheetScope) {
+                        const rows = XLSX.utils.sheet_to_json(sheetScope, { defval: "" });
+                        if (rows[0]) {
+                            appData.scope = { ...appData.scope, ...rows[0] };
+                            importedCount++;
+                        }
+                    }
+
+                    const sheetSag = findSheetByKeywords(wb, ["4.4.1_SAG_Processos", "4.4.1", "SAG"]);
+                    if (sheetSag) {
+                        appData.sagProcesses = XLSX.utils.sheet_to_json(sheetSag, { defval: "" });
+                        importedCount++;
+                    }
+
+                    const sheetPrc = findSheetByKeywords(wb, ["4.4_Processos", "4.4", "Processos"]);
+                    if (sheetPrc && sheetPrc !== sheetSag) {
+                        appData.processes = XLSX.utils.sheet_to_json(sheetPrc, { defval: "" });
+                        importedCount++;
+                    }
+
+                    const sheetLead = findSheetByKeywords(wb, ["5.1_5.2_Lideranca", "5.1", "5.2", "Lideranca", "Politica"]);
+                    if (sheetLead) {
+                        const rows = XLSX.utils.sheet_to_json(sheetLead, { defval: "" });
+                        if (rows[0]) {
+                            appData.leadership = { ...appData.leadership, ...rows[0] };
+                            importedCount++;
+                        }
+                    }
+
+                    const sheetRoles = findSheetByKeywords(wb, ["5.3_Papeis", "5.3", "Papeis"]);
+                    if (sheetRoles) {
+                        appData.roles = XLSX.utils.sheet_to_json(sheetRoles, { defval: "" });
+                        importedCount++;
+                    }
+
+                    const sheetRisks = findSheetByKeywords(wb, ["6.1_Riscos_Oportunidades", "6.1", "Riscos"]);
+                    if (sheetRisks) {
+                        appData.risks = XLSX.utils.sheet_to_json(sheetRisks, { defval: "" }).map(r => ({
+                            ...r,
+                            prob: Number(r.prob) || 3,
+                            impact: Number(r.impact) || 3
+                        }));
+                        importedCount++;
+                    }
+
+                    const sheetObj = findSheetByKeywords(wb, ["6.2_Objetivos", "6.2", "Objetivos"]);
+                    if (sheetObj) {
+                        appData.objectives = XLSX.utils.sheet_to_json(sheetObj, { defval: "" }).map(o => ({
+                            ...o,
+                            progress: Number(o.progress) || 0
+                        }));
+                        importedCount++;
+                    }
+
+                    const sheetChg = findSheetByKeywords(wb, ["6.3_Mudancas", "6.3", "Mudancas"]);
+                    if (sheetChg) {
+                        appData.changes = XLSX.utils.sheet_to_json(sheetChg, { defval: "" });
+                        importedCount++;
+                    }
+
+                    const sheetKpi = findSheetByKeywords(wb, ["KPI_Indicadores", "KPI", "Indicadores"]);
+                    if (sheetKpi) {
+                        appData.sgqIndicators = XLSX.utils.sheet_to_json(sheetKpi, { defval: "" }).map(k => ({
+                            ...k,
+                            target: Number(k.target) || 0,
+                            months: Array.isArray(k.months)
+                                ? k.months.map(Number)
+                                : String(k.months || '0').split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v))
+                        }));
+                        importedCount++;
+                    }
+
+                    if (importedCount === 0) {
+                        showToast("Nenhuma aba compatível encontrada na planilha selecionada.", "error");
+                        return;
+                    }
+
+                    selectedSagProcessId = 'ALL';
                     saveData(true);
-                    showToast("Planilha importada e registrada no histórico!", "success");
+                    switchTab('dashboard');
+                    showToast(`Planilha importada (${importedCount} abas) e salva no histórico!`, "success");
                 } catch (err) {
                     console.error(err);
-                    showToast("Não foi possível ler o arquivo Excel selecionado.", "error");
+                    showToast("Erro ao ler o arquivo. Verifique se é um .xlsx, .xls ou .csv válido.", "error");
                 } finally {
                     event.target.value = '';
                 }
