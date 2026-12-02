@@ -6,6 +6,7 @@
     <title>Análise de Contexto | ISO 9001:2015 (4.1 - 6.3)</title>
     <meta name="description" content="Sistema de Gestão da Qualidade - Análise de Contexto, Partes Interessadas, Escopo, Processos, Liderança, Riscos, Objetivos e Mudanças (ISO 9001:2015).">
     <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Análise Contexto">
@@ -23,48 +24,98 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Dynamic PWA Manifest & Icon Injection (Single-File GitHub Pages Ready) -->
+    <!-- Dynamic PWA Manifest & PNG Icon Generator (Chromium/Android/iOS Installable Ready) -->
     <script>
-        (function setupPWA() {
-            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                <defs>
-                    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#0f172a"/>
-                        <stop offset="100%" stop-color="#1e40af"/>
-                    </linearGradient>
-                </defs>
-                <rect width="512" height="512" rx="112" fill="url(#g)"/>
-                <circle cx="256" cy="256" r="150" fill="none" stroke="#38bdf8" stroke-width="24" stroke-dasharray="180 45"/>
-                <path d="M190 265 l45 45 l95 -105" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-                <text x="256" y="455" font-family="sans-serif" font-weight="bold" font-size="42" fill="#93c5fd" text-anchor="middle">ISO 9001</text>
-            </svg>`;
-            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+        (function setupInstallablePWA() {
+            function generatePngIcon(size) {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                // Background gradient
+                const grad = ctx.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(1, '#1e40af');
+                ctx.fillStyle = grad;
+
+                // Rounded rectangle
+                const r = size * 0.22;
+                ctx.beginPath();
+                ctx.moveTo(r, 0);
+                ctx.lineTo(size - r, 0);
+                ctx.quadraticCurveTo(size, 0, size, r);
+                ctx.lineTo(size, size - r);
+                ctx.quadraticCurveTo(size, size, size - r, size);
+                ctx.lineTo(r, size);
+                ctx.quadraticCurveTo(0, size, 0, size - r);
+                ctx.lineTo(0, r);
+                ctx.quadraticCurveTo(0, 0, r, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                // Outer ring
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = size * 0.045;
+                ctx.beginPath();
+                ctx.arc(size * 0.5, size * 0.46, size * 0.28, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Checkmark
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = size * 0.06;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(size * 0.37, size * 0.47);
+                ctx.lineTo(size * 0.46, size * 0.56);
+                ctx.lineTo(size * 0.64, size * 0.37);
+                ctx.stroke();
+
+                // Label ISO 9001
+                ctx.fillStyle = '#93c5fd';
+                ctx.font = `bold ${Math.round(size * 0.09)}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText('ISO 9001', size * 0.5, size * 0.88);
+
+                return canvas.toDataURL('image/png');
+            }
+
+            const icon192 = generatePngIcon(192);
+            const icon512 = generatePngIcon(512);
 
             const linkIcon = document.createElement('link');
             linkIcon.rel = 'icon';
-            linkIcon.href = iconUrl;
+            linkIcon.type = 'image/png';
+            linkIcon.href = icon192;
             document.head.appendChild(linkIcon);
 
             const appleIcon = document.createElement('link');
             appleIcon.rel = 'apple-touch-icon';
-            appleIcon.href = iconUrl;
+            appleIcon.href = icon512;
             document.head.appendChild(appleIcon);
 
             const manifest = {
+                id: "./analise-contexto-iso9001",
                 name: "Análise de Contexto - ISO 9001:2015",
                 short_name: "Análise Contexto",
-                description: "Gestão Estratégica ISO 9001:2015 - Requisitos 4.1 a 6.3 (2026-2027)",
-                start_url: "./",
+                description: "Sistema de Gestão da Qualidade ISO 9001:2015 - Requisitos 4.1 a 6.3, SAG e Indicadores",
+                start_url: window.location.href.split('#')[0],
                 scope: "./",
                 display: "standalone",
+                display_override: ["standalone", "minimal-ui"],
                 orientation: "any",
                 background_color: "#f8fafc",
                 theme_color: "#0f172a",
+                categories: ["business", "productivity"],
                 icons: [
-                    { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-                    { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+                    { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+                    { src: icon192, sizes: "192x192", type: "image/png", purpose: "maskable" },
+                    { src: icon512, sizes: "512x512", type: "image/png", purpose: "any" },
+                    { src: icon512, sizes: "512x512", type: "image/png", purpose: "maskable" }
                 ]
             };
+
             const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
             const manifestUrl = URL.createObjectURL(manifestBlob);
             const manifestLink = document.createElement('link');
@@ -93,13 +144,67 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+        .tab-active {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(30, 58, 138, 0.25);
+        }
+
+        /* ==================== PRINT STYLES ==================== */
+        #fullReportPrintArea {
+            display: none;
+        }
+
         @media print {
-            .no-print { display: none !important; }
-            .print-only { display: block !important; }
-            body { background: white !important; }
-            body.printing-flowchart * { visibility: hidden; }
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            /* Mode 1: Printing Full Consolidated Analysis Document */
+            body.printing-full-report > header,
+            body.printing-full-report > main,
+            body.printing-full-report > footer,
+            body.printing-full-report > #modalOverlay {
+                display: none !important;
+            }
+            body.printing-full-report #fullReportPrintArea {
+                display: block !important;
+                width: 100%;
+                padding: 0;
+                margin: 0;
+            }
+            .print-section-block {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin-bottom: 18px;
+            }
+            .print-table th,
+            .print-table td {
+                border: 1px solid #cbd5e1;
+                padding: 6px 8px;
+                font-size: 11px;
+                vertical-align: top;
+            }
+            .print-table th {
+                background-color: #f1f5f9 !important;
+                font-weight: 700;
+                color: #0f172a;
+            }
+
+            /* Mode 2: Printing SAG Flowchart Only */
+            body.printing-flowchart * {
+                visibility: hidden;
+            }
             body.printing-flowchart #sagFlowchartCard,
-            body.printing-flowchart #sagFlowchartCard * { visibility: visible; }
+            body.printing-flowchart #sagFlowchartCard * {
+                visibility: visible;
+            }
             body.printing-flowchart #sagFlowchartCard {
                 position: fixed;
                 left: 0;
@@ -114,18 +219,12 @@
                 min-width: 100% !important;
                 width: 100% !important;
                 zoom: 0.72;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
             }
         }
+
         @page {
-            size: landscape;
-            margin: 10mm;
-        }
-        .tab-active {
-            background-color: #1e3a8a;
-            color: #ffffff;
-            box-shadow: 0 4px 6px -1px rgba(30, 58, 138, 0.25);
+            size: A4 portrait;
+            margin: 12mm;
         }
     </style>
 </head>
@@ -134,58 +233,64 @@
     <!-- Top Navigation Bar -->
     <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-lg border-b border-slate-800 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
+            <div class="flex items-center justify-between h-16 gap-2">
                 <!-- Brand & Title -->
-                <div class="flex items-center space-x-3">
-                    <div class="bg-blue-600 p-2 rounded-xl shadow-inner flex items-center justify-center">
+                <div class="flex items-center space-x-3 min-w-0">
+                    <div class="bg-blue-600 p-2 rounded-xl shadow-inner flex items-center justify-center shrink-0">
                         <i data-lucide="compass" class="w-6 h-6 text-white"></i>
                     </div>
-                    <div>
+                    <div class="truncate">
                         <div class="flex items-center gap-2">
-                            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Análise de Contexto</h1>
-                            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                            <h1 class="text-base sm:text-xl font-bold tracking-tight text-white truncate">Análise de Contexto</h1>
+                            <span class="hidden lg:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">
                                 ISO 9001:2015 • 4.1 a 6.3
                             </span>
                         </div>
-                        <p class="text-xs text-slate-400 hidden md:block">Planejamento Estratégico & SGQ • Ciclo 2026–2027</p>
+                        <p class="text-xs text-slate-400 hidden md:block truncate">Planejamento Estratégico & SGQ • Ciclo 2026–2027</p>
                     </div>
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <!-- Histórico de Análises -->
-                    <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl border border-slate-700 transition" title="Histórico de Análises Anteriores">
+                    <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl border border-slate-700 transition" title="Histórico de Análises Anteriores">
                         <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
-                        <span class="hidden md:inline">Histórico</span>
+                        <span class="hidden xl:inline">Histórico</span>
                         <span id="historyCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">1</span>
                     </button>
 
                     <!-- Nova Análise -->
-                    <button onclick="openNewAnalysisModal()" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition shadow-sm" title="Iniciar uma nova Análise de Contexto">
+                    <button onclick="openNewAnalysisModal()" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl transition shadow-sm" title="Iniciar uma nova Análise de Contexto">
                         <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Nova Análise</span>
+                        <span class="hidden lg:inline">Nova Análise</span>
                     </button>
 
-                    <!-- PWA Install Button -->
-                    <button id="btnInstallPWA" onclick="triggerPWAInstall()" class="hidden items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition shadow-sm">
+                    <!-- Imprimir Análise Completa (Documento Único) -->
+                    <button onclick="printFullAnalysis()" class="inline-flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl border border-slate-600 transition shadow-sm" title="Imprimir toda a Análise de Contexto (4.1 a 6.3) em um único documento">
+                        <i data-lucide="printer" class="w-4 h-4 text-sky-300"></i>
+                        <span class="hidden md:inline">Imprimir Tudo</span>
+                    </button>
+
+                    <!-- PWA Install App Button (Always available with smart native prompt or instructions) -->
+                    <button id="btnInstallPWA" onclick="triggerPWAInstall()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-2 rounded-xl transition shadow-sm" title="Instalar Aplicativo PWA no dispositivo">
                         <i data-lucide="download-cloud" class="w-4 h-4"></i>
-                        <span>Instalar App</span>
+                        <span class="hidden sm:inline">Instalar App</span>
                     </button>
 
                     <!-- Import Excel -->
-                    <label class="cursor-pointer inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl border border-slate-700 transition" title="Importar planilha Excel (.xlsx / .xls)">
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl border border-slate-700 transition" title="Importar planilha Excel (.xlsx / .xls)">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
-                        <span class="hidden sm:inline">Importar Excel</span>
+                        <span class="hidden xl:inline">Importar</span>
                         <input type="file" id="excelInput" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleExcelImport(event)">
                     </label>
 
                     <!-- Export Excel -->
-                    <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition shadow-sm" title="Exportar todos os dados para Excel">
+                    <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl transition shadow-sm" title="Exportar todos os dados para Excel">
                         <i data-lucide="download" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Exportar Excel</span>
+                        <span class="hidden xl:inline">Excel</span>
                     </button>
 
-                    <!-- Reset / Demo Data -->
+                    <!-- Settings -->
                     <button onclick="openSettingsModal()" class="p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition" title="Configurações e Backup">
                         <i data-lucide="settings" class="w-5 h-5"></i>
                     </button>
@@ -241,7 +346,7 @@
     </header>
 
     <!-- Main Content Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 no-print">
 
         <!-- Toast Notification Container -->
         <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
@@ -269,11 +374,11 @@
                     </button>
                     <button onclick="openOrgEditModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                         <i data-lucide="edit-3" class="w-4 h-4"></i>
-                        <span>Editar Dados da Organização</span>
+                        <span>Editar Organização</span>
                     </button>
-                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 hover:bg-slate-800 text-white transition">
-                        <i data-lucide="printer" class="w-4 h-4"></i>
-                        <span>Imprimir Relatório</span>
+                    <button onclick="printFullAnalysis()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition shadow-sm">
+                        <i data-lucide="printer" class="w-4 h-4 text-sky-300"></i>
+                        <span>Imprimir Análise Completa</span>
                     </button>
                 </div>
             </div>
@@ -450,7 +555,6 @@
                 </button>
             </div>
 
-            <!-- Stakeholders Table/Cards -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -472,7 +576,6 @@
 
         <!-- ==================== TAB 4.3 & 4.4: ESCOPO & PROCESSOS ==================== -->
         <section id="view-4.3-4.4" class="view-section hidden space-y-6">
-            <!-- 4.3 Scope -->
             <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -502,7 +605,6 @@
                 </div>
             </div>
 
-            <!-- 4.4 Processes -->
             <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -520,9 +622,8 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 4.4.1: SAG & SEUS PROCESSOS (MAPA DE INTERAÇÃO) ==================== -->
+        <!-- ==================== TAB 4.4.1: SAG & SEUS PROCESSOS ==================== -->
         <section id="view-4.4.1" class="view-section hidden space-y-6">
-            <!-- Header -->
             <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                     <div class="flex flex-wrap items-center gap-2 mb-1">
@@ -568,9 +669,8 @@
                 <!-- Visual Flowchart Board -->
                 <div class="overflow-x-auto pb-2">
                     <div id="sagFlowchartBoard" class="min-w-[1060px] bg-slate-100/95 rounded-2xl p-5 border border-slate-200 space-y-2">
-                        <!-- Top Row: Vendas | Suprimentos | Medição Análise Melhoria -->
+                        <!-- Top Row -->
                         <div class="grid grid-cols-12 gap-3 items-stretch">
-                            <!-- Vendas -->
                             <div onclick="selectSagNode('SAG-01')" id="node-SAG-01" class="sag-node col-span-5 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs">
                                 <div class="flex items-center justify-between mb-2">
                                     <span class="text-[11px] font-bold italic text-blue-900">Indicador: Satisfação do cliente (NPS)</span>
@@ -589,7 +689,6 @@
                                 </div>
                             </div>
 
-                            <!-- Suprimentos -->
                             <div onclick="selectSagNode('SAG-04')" id="node-SAG-04" class="sag-node col-span-4 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs relative">
                                 <div class="flex items-center justify-between mb-2">
                                     <span class="text-[11px] font-bold italic text-blue-900">Indicador: Avaliação Fornecedor</span>
@@ -605,7 +704,6 @@
                                 </div>
                             </div>
 
-                            <!-- Medição Análise Melhoria -->
                             <div onclick="selectSagNode('SAG-09')" id="node-SAG-09" class="sag-node col-span-3 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs">
                                 <div class="flex items-center justify-between mb-2">
                                     <span class="text-xs font-extrabold text-blue-950">Medição, Análise e Melhoria</span>
@@ -618,7 +716,7 @@
                             </div>
                         </div>
 
-                        <!-- LARGE DIRECTIONAL ARROWS & SEQUENCE BRIDGE (Row 1 <-> Row 2) -->
+                        <!-- Bridge Row 1 <-> Row 2 -->
                         <div class="grid grid-cols-12 gap-3 items-center py-1.5">
                             <div class="col-span-3 flex flex-col items-center">
                                 <div class="flex items-center gap-1.5 text-blue-700 font-extrabold text-xs">
@@ -666,9 +764,8 @@
                             </div>
                         </div>
 
-                        <!-- Middle Row: P&D | PCP/Estoque | Estoque Central | Análise Direção & RH -->
+                        <!-- Middle Row -->
                         <div class="grid grid-cols-12 gap-3 items-stretch">
-                            <!-- Projeto e Desenvolvimento -->
                             <div onclick="selectSagNode('SAG-02')" id="node-SAG-02" class="sag-node col-span-3 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs flex flex-col justify-between">
                                 <div>
                                     <div class="flex items-center justify-between mb-2">
@@ -687,7 +784,6 @@
                                 </div>
                             </div>
 
-                            <!-- PCP / Estoque -->
                             <div onclick="selectSagNode('SAG-03')" id="node-SAG-03" class="sag-node col-span-4 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs flex flex-col justify-between">
                                 <div>
                                     <div class="flex items-center justify-between mb-2">
@@ -710,7 +806,6 @@
                                 </div>
                             </div>
 
-                            <!-- Armazenagem / Fluxo Físico com Setas Grandes -->
                             <div class="col-span-2 bg-amber-100/90 border-2 border-amber-600 rounded-xl p-3 flex flex-col items-center justify-between text-center">
                                 <div class="w-full py-2 px-1 bg-amber-600/90 border border-amber-900 rounded-lg text-[11px] font-extrabold text-white leading-tight">
                                     ▲ Estoca MP e Material Semiacabado
@@ -725,7 +820,6 @@
                                 <span class="mt-1.5 px-2 py-0.5 rounded bg-indigo-900 text-white text-[10px] font-bold">Sistema Datalink</span>
                             </div>
 
-                            <!-- Análise Direção + RH -->
                             <div class="col-span-3 flex flex-col justify-between gap-2">
                                 <div onclick="selectSagNode('SAG-08')" id="node-SAG-08" class="sag-node cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-2.5 transition">
                                     <div class="flex items-center justify-between mb-1">
@@ -751,7 +845,7 @@
                             </div>
                         </div>
 
-                        <!-- LARGE DIRECTIONAL ARROWS (Row 2 -> Row 3: Fabricação & Expedição) -->
+                        <!-- Bridge Row 2 -> Row 3 -->
                         <div class="grid grid-cols-12 gap-3 items-center py-1.5">
                             <div class="col-span-8 flex items-center justify-center gap-3 bg-blue-50 border-2 border-blue-300 rounded-xl py-1.5 px-4">
                                 <svg class="w-8 h-8 text-blue-700 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-8-8h5V3h6v10h5l-8 8z"/></svg>
@@ -763,9 +857,8 @@
                             </div>
                         </div>
 
-                        <!-- Bottom Row: Fabricação -> Large Arrow -> Expedição -->
+                        <!-- Bottom Row -->
                         <div class="grid grid-cols-12 gap-3 items-stretch">
-                            <!-- Fabricação -->
                             <div onclick="selectSagNode('SAG-05')" id="node-SAG-05" class="sag-node col-span-7 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs">
                                 <div class="flex items-center justify-between mb-2">
                                     <span class="text-sm font-extrabold text-blue-950">Fabricação (Cabos & Conectores)</span>
@@ -779,14 +872,12 @@
                                 </div>
                             </div>
 
-                            <!-- Large Horizontal Arrow: Fabricação -> Expedição -->
                             <div class="col-span-1 flex flex-col items-center justify-center bg-blue-50 border-2 border-blue-300 rounded-xl p-1.5 text-center">
                                 <span class="text-[10px] font-extrabold text-blue-800 leading-tight">Produto OK? Sim</span>
                                 <svg class="w-10 h-10 text-blue-700 my-1" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12l-8-8v5H3v6h10v5l8-8z"/></svg>
                                 <span class="text-[10px] font-bold text-blue-900 leading-tight">Expide</span>
                             </div>
 
-                            <!-- Expedição -->
                             <div onclick="selectSagNode('SAG-06')" id="node-SAG-06" class="sag-node col-span-4 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs">
                                 <div class="flex items-center justify-between mb-2">
                                     <span class="text-[11px] font-bold italic text-blue-900">Indicador: Prazo prometido</span>
@@ -815,7 +906,7 @@
                 </div>
             </div>
 
-            <!-- Detailed Matrix of 4.4.1 (a - h) for Each Process -->
+            <!-- Detailed Matrix of 4.4.1 (a - h) -->
             <div class="space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <h3 class="text-base font-bold text-slate-900">Detalhamento Normativo por Processo (Requisitos 4.4.1 a – h)</h3>
@@ -827,7 +918,6 @@
 
         <!-- ==================== TAB 5: LIDERANÇA (5.1 - 5.3) ==================== -->
         <section id="view-5" class="view-section hidden space-y-6">
-            <!-- 5.2 Quality Policy -->
             <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -857,7 +947,6 @@
                 </div>
             </div>
 
-            <!-- 5.3 Organizational Roles -->
             <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -902,7 +991,6 @@
                 </button>
             </div>
 
-            <!-- Risk Filter -->
             <div class="flex flex-wrap items-center gap-2 bg-white p-3 rounded-2xl border border-slate-200/80">
                 <select id="filterRiskType" onchange="renderRisks()" class="text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
                     <option value="ALL">Todos (Riscos e Oportunidades)</option>
@@ -918,7 +1006,6 @@
                 </select>
             </div>
 
-            <!-- Risks Table -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -991,7 +1078,6 @@
                 </button>
             </div>
 
-            <!-- KPI Summary Strip & Chart -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
                     <div>
@@ -1021,11 +1107,13 @@
                 </div>
             </div>
 
-            <!-- KPI Cards Grid -->
             <div id="kpisGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
         </section>
 
     </main>
+
+    <!-- ==================== CONSOLIDATED SINGLE-DOCUMENT PRINT REPORT ==================== -->
+    <div id="fullReportPrintArea"></div>
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-10 no-print">
@@ -1033,13 +1121,13 @@
             <p><strong>Análise de Contexto</strong> • Sistema de Gestão da Qualidade (ABNT NBR ISO 9001:2015 — Itens 4.1 ao 6.3)</p>
             <p id="pwaStatusBadge" class="flex items-center gap-1.5 text-emerald-600 font-medium">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>PWA Offline Pronto • Armazenamento Local Ativo</span>
+                <span>PWA Instalável • Armazenamento Local Offline Ativo</span>
             </p>
         </div>
     </footer>
 
     <!-- ==================== UNIVERSAL MODAL OVERLAY ==================== -->
-    <div id="modalOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div id="modalOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto no-print">
         <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 border border-slate-200 my-8" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Título</h3>
@@ -1466,7 +1554,7 @@
         let deferredPrompt = null;
 
         // =========================================================================
-        // 2. PERSISTENCE, ANALYSIS HISTORY & PWA SERVICE WORKER REGISTRATION
+        // 2. PERSISTENCE, ANALYSIS HISTORY & PWA INSTALLATION
         // =========================================================================
         function loadData() {
             try {
@@ -1548,10 +1636,10 @@
             }
         }
 
-        // Register Inline Service Worker for Offline PWA Support
+        // Register Inline Service Worker for Offline PWA Support & Install Criteria
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
             const swCode = `
-                const CACHE_NAME = 'analise-contexto-v1';
+                const CACHE_NAME = 'analise-contexto-iso9001-v2';
                 self.addEventListener('install', event => {
                     self.skipWaiting();
                 });
@@ -1581,26 +1669,406 @@
             deferredPrompt = e;
             const btn = document.getElementById('btnInstallPWA');
             if (btn) {
-                btn.classList.remove('hidden');
-                btn.classList.add('inline-flex');
+                btn.classList.add('ring-2', 'ring-emerald-300');
             }
         });
 
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            const badge = document.getElementById('pwaStatusBadge');
+            if (badge) {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Aplicativo PWA Instalado • Modo Standalone</span>`;
+            }
+            showToast("Aplicativo instalado na sua área de trabalho/tela inicial!", "success");
+        });
+
         async function triggerPWAInstall() {
-            if (!deferredPrompt) {
-                showToast("Use o menu do navegador ('Adicionar à Tela Inicial') para instalar.", "info");
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast("Instalação iniciada com sucesso!", "success");
+                }
+                deferredPrompt = null;
                 return;
             }
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                showToast("Aplicativo instalado com sucesso!", "success");
+
+            // Helpful installation modal when opened in preview/iOS/Safari or already installed
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) {
+                showToast("O aplicativo já está instalado e rodando em modo standalone!", "info");
+                return;
             }
-            deferredPrompt = null;
+
+            openModal("Instalar Aplicativo (PWA)", `
+                <div class="space-y-4 text-sm text-slate-700">
+                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-start gap-3">
+                        <i data-lucide="smartphone" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <p class="font-bold">Acesso Rápido e Offline (PWA)</p>
+                            <p class="text-xs text-emerald-800 mt-0.5">Instale este sistema como um aplicativo nativo no computador ou celular para trabalhar sem precisar abrir o navegador.</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2.5 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="font-bold text-slate-900 mb-1">Google Chrome / Microsoft Edge (PC ou Android):</p>
+                            <p>1. Abra o link do aplicativo diretamente no navegador (fora de iframes de pré-visualização).</p>
+                            <p>2. Clique no ícone <strong>Instalar</strong> na barra de endereço (canto superior direito) ou em <strong>Menu (⋮) → Salvar e compartilhar → Instalar página como aplicativo</strong>.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="font-bold text-slate-900 mb-1">iPhone / iPad (Safari):</p>
+                            <p>1. Toque no botão <strong>Compartilhar</strong> na barra inferior do Safari.</p>
+                            <p>2. Selecione <strong>Adicionar à Tela de Início</strong>.</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Entendi</button>
+                    </div>
+                </div>
+            `);
         }
 
         // =========================================================================
-        // 3. NAVIGATION & UI HELPERS
+        // 3. PRINT ENTIRE ANALYSIS IN A SINGLE DOCUMENT
+        // =========================================================================
+        function printFullAnalysis() {
+            const container = document.getElementById('fullReportPrintArea');
+            if (!container) return;
+
+            const org = appData.organization || {};
+            const todayStr = new Date().toLocaleDateString('pt-BR');
+
+            const swotGroups = ['Força', 'Fraqueza', 'Oportunidade', 'Ameaça'].map(q => {
+                const items = (appData.contextIssues || []).filter(i => i.quadrant === q);
+                return `
+                    <div style="margin-bottom: 10px;">
+                        <h4 style="font-size: 12px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px;">${q}s (${items.length})</h4>
+                        ${items.length === 0 ? '<p style="font-size: 11px; color: #64748b;">Nenhum registro.</p>' : `
+                            <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 18%;">Dimensão</th>
+                                        <th style="width: 34%;">Descrição da Questão</th>
+                                        <th style="width: 26%;">Impacto no SGQ</th>
+                                        <th style="width: 22%;">Monitoramento</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${items.map(i => `
+                                        <tr>
+                                            <td>${escapeHtml(i.dimension)}</td>
+                                            <td><strong>${escapeHtml(i.description)}</strong></td>
+                                            <td>${escapeHtml(i.impact)}</td>
+                                            <td>${escapeHtml(i.monitoring)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `}
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div style="font-family: 'Inter', sans-serif; color: #0f172a; line-height: 1.4;">
+                    <!-- Document Header -->
+                    <div style="border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end;">
+                        <div>
+                            <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #1d4ed8; letter-spacing: 0.05em;">
+                                Sistema de Gestão da Qualidade • ABNT NBR ISO 9001:2015 (Requisitos 4.1 ao 6.3)
+                            </div>
+                            <h1 style="font-size: 20px; font-weight: 800; margin: 2px 0;">RELATÓRIO CONSOLIDADO DE ANÁLISE DE CONTEXTO</h1>
+                            <div style="font-size: 12px; font-weight: 600; color: #334155;">${escapeHtml(org.name)}</div>
+                        </div>
+                        <div style="text-align: right; font-size: 11px; color: #475569;">
+                            <div><strong>Ciclo:</strong> ${escapeHtml(org.cycle)}</div>
+                            <div><strong>Revisão:</strong> ${escapeHtml(org.lastReview)}</div>
+                            <div><strong>Emissão:</strong> ${todayStr}</div>
+                        </div>
+                    </div>
+
+                    <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; font-size: 11px; margin-bottom: 16px;">
+                        <strong>Comitê / Responsável pela Análise:</strong> ${escapeHtml(org.reviewer)}
+                    </div>
+
+                    <!-- 4.1 Contexto -->
+                    <div class="print-section-block">
+                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
+                            1. Entendendo a Organização e seu Contexto (Requisito 4.1 — Matriz SWOT/PESTEL)
+                        </h2>
+                        ${swotGroups}
+                    </div>
+
+                    <!-- 4.2 Partes Interessadas -->
+                    <div class="print-section-block">
+                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
+                            2. Necessidades e Expectativas de Partes Interessadas (Requisito 4.2)
+                        </h2>
+                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 18%;">Parte Interessada</th>
+                                    <th style="width: 34%;">Necessidades e Expectativas</th>
+                                    <th style="width: 10%;">Influência</th>
+                                    <th style="width: 26%;">Monitoramento</th>
+                                    <th style="width: 12%;">Frequência</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(appData.stakeholders || []).map(s => `
+                                    <tr>
+                                        <td><strong>${escapeHtml(s.name)}</strong></td>
+                                        <td>${escapeHtml(s.requirements)}</td>
+                                        <td>${escapeHtml(s.influence)}</td>
+                                        <td>${escapeHtml(s.monitoring)}</td>
+                                        <td>${escapeHtml(s.frequency)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 4.3 Escopo -->
+                    <div class="print-section-block">
+                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
+                            3. Escopo do Sistema de Gestão da Qualidade (Requisito 4.3)
+                        </h2>
+                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 24%; text-align: left;">Declaração do Escopo</th>
+                                    <td>${escapeHtml(appData.scope?.statement)}</td>
+                                </tr>
+                                <tr>
+                                    <th style="text-align: left;">Limites Físicos e Organizacionais</th>
+                                    <td>${escapeHtml(appData.scope?.boundaries)}</td>
+                                </tr>
+                                <tr>
+                                    <th style="text-align: left;">Aplicabilidade / Exclusões</th>
+                                    <td>${escapeHtml(appData.scope?.exclusions)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 4.4 & 4.4.1 Processos e SAG -->
+                    <div class="print-section-block">
+                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
+                            4. Sistema de Gestão da Qualidade e seus Processos (Requisitos 4.4 & 4.4.1 SAG)
+                        </h2>
+                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 16%;">Processo / Dono</th>
+                                    <th style="width: 20%;">Entradas & Saídas (4.4.1 a)</th>
+                                    <th style="width: 24%;">Sequência & Interação (4.4.1 b)</th>
+                                    <th style="width: 22%;">Critérios & Riscos (4.4.1 c/f)</th>
+                                    <th style="width: 18%;">Docs / Registros</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(appData.sagProcesses || []).map(p => `
+                                    <tr>
+                                        <td><strong>${escapeHtml(p.name)}</strong><br><span style="color:#475569;">Resp.: ${escapeHtml(p.owner)}</span></td>
+                                        <td><strong>In:</strong> ${escapeHtml(p.inputs)}<br><strong>Out:</strong> ${escapeHtml(p.outputs)}</td>
+                                        <td>${escapeHtml(p.sequence)}</td>
+                                        <td><strong>KPIs:</strong> ${escapeHtml(p.criteria)}<br><strong>Riscos:</strong> ${escapeHtml(p.risks)}</td>
+                                        <td>${escapeHtml(p.docs)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 5.1 - 5.3 Liderança -->
+                    <div class="print-section-block">
+                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
+                            5. Liderança, Política da Qualidade e Papéis Organizacionais (Requisitos 5.1 a 5.3)
+                        </h2>
+                        <table class="print-table" style="width: 100%; border-collapse: collapse; margin-bottom: 8px;">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 24%; text-align: left;">Política da Qualidade (5.2)</th>
+                                    <td><em>"${escapeHtml(appData.leadership?.policy)}"</em></td>
+                                </tr>
+                                <tr>
+                                    <th style="text-align: left;">Evidências de Liderança (5.1)</th>
+                                    <td>${escapeHtml(appData.leadership?.evidence)}</td>
+                                </tr>
+                                <tr>
+                                    <th style="text-align: left;">Comunicação da Política (5.2.2)</th>
+                                    <td>${escapeHtml(appData.leadership?.communication)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 22%;">Cargo / Papel (5.3)</th>
+                                    <th style="width: 36%;">Responsabilidades no SGQ</th>
+                                    <th style="width: 30%;">Autoridades</th>
+                                    <th style="width: 12%;">Item ISO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(appData.roles || []).map(r => `
+                                    <tr>
+                                        <td><strong>${escapeHtml(r.role)}</strong></td>
+                                        <td>${escapeHtml(r.responsibilities)}</td>
+                                        <td>${escapeHtml(r.authorities)}</td>
+                                        <td>${escapeHtml(r.isoClause)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 6.1 Riscos e Oportunidades -->
+                    <div class="print-section-block">
+                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
+                            6. Ações para Abordar Riscos e Oportunidades (Requisito 6.1)
+                        </h2>
+                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 14%;">Tipo / Origem</th>
+                                    <th style="width: 26%;">Descrição</th>
+                                    <th style="width: 10%;">P×I / Nível</th>
+                                    <th style="width: 28%;">Ação Planejada & Estratégia</th>
+                                    <th style="width: 12%;">Resp. / Prazo</th>
+                                    <th style="width: 10%;">Eficácia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(appData.risks || []).map(r => {
+                                    const score = Number(r.prob) * Number(r.impact);
+                                    const lvl = getRiskLevelInfo(score).label;
+                                    return `
+                                        <tr>
+                                            <td><strong>${escapeHtml(r.type)}</strong><br>${escapeHtml(r.origin)}</td>
+                                            <td>${escapeHtml(r.description)}</td>
+                                            <td>${r.prob}×${r.impact}=${score}<br><strong>${lvl}</strong></td>
+                                            <td><strong>[${escapeHtml(r.strategy)}]</strong> ${escapeHtml(r.action)}</td>
+                                            <td>${escapeHtml(r.owner)}<br>${escapeHtml(r.deadline)}</td>
+                                            <td>${escapeHtml(r.effectiveness)}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 6.2 Objetivos da Qualidade -->
+                    <div class="print-section-block">
+                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
+                            7. Objetivos da Qualidade e Planejamento para Alcançá-los (Requisito 6.2)
+                        </h2>
+                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 22%;">Objetivo</th>
+                                    <th style="width: 20%;">Indicador</th>
+                                    <th style="width: 14%;">Base → Meta</th>
+                                    <th style="width: 24%;">Recursos e Ações</th>
+                                    <th style="width: 12%;">Resp. / Prazo</th>
+                                    <th style="width: 8%;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(appData.objectives || []).map(o => `
+                                    <tr>
+                                        <td><strong>${escapeHtml(o.title)}</strong></td>
+                                        <td>${escapeHtml(o.indicator)}</td>
+                                        <td>${escapeHtml(o.baseline)} → <strong>${escapeHtml(o.target)}</strong></td>
+                                        <td>${escapeHtml(o.resources)}</td>
+                                        <td>${escapeHtml(o.owner)}<br>${escapeHtml(o.deadline)}</td>
+                                        <td><strong>${o.progress}%</strong></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 6.3 Planejamento de Mudanças -->
+                    <div class="print-section-block">
+                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
+                            8. Planejamento de Mudanças (Requisito 6.3)
+                        </h2>
+                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">Mudança / Status</th>
+                                    <th style="width: 24%;">Propósito & Consequências</th>
+                                    <th style="width: 24%;">Integridade do SGQ</th>
+                                    <th style="width: 20%;">Recursos</th>
+                                    <th style="width: 12%;">Responsável</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(appData.changes || []).map(c => `
+                                    <tr>
+                                        <td><strong>${escapeHtml(c.title)}</strong><br>Status: ${escapeHtml(c.status)}</td>
+                                        <td><strong>Prop.:</strong> ${escapeHtml(c.purpose)}<br><strong>Cons.:</strong> ${escapeHtml(c.consequences)}</td>
+                                        <td>${escapeHtml(c.integrity)}</td>
+                                        <td>${escapeHtml(c.resources)}</td>
+                                        <td>${escapeHtml(c.owner)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Indicadores KPI -->
+                    <div class="print-section-block">
+                        <h2 style="font-size: 14px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 4px; margin-bottom: 8px;">
+                            9. Indicadores de Desempenho do SGQ (Monitoramento e Medição)
+                        </h2>
+                        <table class="print-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">Indicador / Processo</th>
+                                    <th style="width: 26%;">Fórmula de Cálculo</th>
+                                    <th style="width: 12%;">Meta</th>
+                                    <th style="width: 12%;">Último Valor</th>
+                                    <th style="width: 18%;">Série Histórica</th>
+                                    <th style="width: 12%;">Responsável</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(appData.sgqIndicators || []).map(k => {
+                                    const lastVal = (k.months && k.months.length) ? k.months[k.months.length - 1] : 0;
+                                    return `
+                                        <tr>
+                                            <td><strong>${escapeHtml(k.name)}</strong><br>${escapeHtml(k.process)}</td>
+                                            <td>${escapeHtml(k.formula)}</td>
+                                            <td>${k.direction === 'lower' ? '≤' : '≥'} ${k.target} ${escapeHtml(k.unit)}</td>
+                                            <td><strong>${lastVal} ${escapeHtml(k.unit)}</strong></td>
+                                            <td>${(k.months || []).join(' • ')}</td>
+                                            <td>${escapeHtml(k.owner)}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Signature Footer -->
+                    <div style="margin-top: 28px; padding-top: 14px; border-top: 1px solid #94a3b8; display: flex; justify-content: space-between; font-size: 11px; color: #475569;">
+                        <div>__________________________________________<br>Coordenação da Qualidade / SGQ</div>
+                        <div>__________________________________________<br>Aprovação Alta Direção</div>
+                    </div>
+                </div>
+            `;
+
+            document.body.classList.add('printing-full-report');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('printing-full-report');
+            }, 500);
+        }
+
+        // =========================================================================
+        // 4. NAVIGATION & UI HELPERS
         // =========================================================================
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
@@ -1671,7 +2139,7 @@
         document.getElementById('modalOverlay').addEventListener('click', closeModal);
 
         // =========================================================================
-        // 4. RENDERING FUNCTIONS FOR EACH CLAUSE (4.1 TO 6.3 + SAG + KPI)
+        // 5. RENDERING FUNCTIONS FOR EACH CLAUSE (4.1 TO 6.3 + SAG + KPI)
         // =========================================================================
         function renderAll() {
             renderDashboard();
@@ -1687,7 +2155,6 @@
             lucide.createIcons();
         }
 
-        // --- DASHBOARD ---
         function renderDashboard() {
             updateHistoryBadge();
             document.getElementById('dashOrgName').textContent = appData.organization.name;
@@ -1714,7 +2181,6 @@
             document.getElementById('kpi-objectives').textContent = `${avgProgress}%`;
             document.getElementById('kpi-objectives-sub').textContent = `${objCount} objetivos monitorados`;
 
-            // Compliance Checklist
             const checklistItems = [
                 { clause: "4.1", label: "Contexto Interno e Externo", ok: appData.contextIssues.length > 0, tab: "4.1" },
                 { clause: "4.2", label: "Partes Interessadas & Requisitos", ok: appData.stakeholders.length > 0, tab: "4.2" },
@@ -1802,7 +2268,6 @@
             }
         }
 
-        // --- 4.1 CONTEXT (SWOT / PESTEL) ---
         function renderContext() {
             const search = (document.getElementById('filterContextSearch')?.value || '').toLowerCase();
             const quadFilter = document.getElementById('filterContextQuadrant')?.value || 'ALL';
@@ -1856,7 +2321,6 @@
             lucide.createIcons();
         }
 
-        // --- 4.2 STAKEHOLDERS ---
         function renderStakeholders() {
             const tbody = document.getElementById('stakeholdersTableBody');
             if (!appData.stakeholders.length) {
@@ -1886,7 +2350,6 @@
             lucide.createIcons();
         }
 
-        // --- 4.3 & 4.4 SCOPE & PROCESSES ---
         function renderScopeAndProcesses() {
             document.getElementById('scopeStatement').value = appData.scope.statement || '';
             document.getElementById('scopeBoundaries').value = appData.scope.boundaries || '';
@@ -1926,7 +2389,6 @@
             saveData();
         }
 
-        // --- 4.4.1 SAG & SEUS PROCESSOS ---
         function selectSagNode(nodeId) {
             selectedSagProcessId = nodeId;
             document.querySelectorAll('.sag-node').forEach(el => {
@@ -2004,7 +2466,6 @@
             lucide.createIcons();
         }
 
-        // --- 5. LEADERSHIP & ROLES ---
         function renderLeadershipAndRoles() {
             document.getElementById('qualityPolicyText').value = appData.leadership.policy || '';
             document.getElementById('leadershipEvidence').value = appData.leadership.evidence || '';
@@ -2037,7 +2498,6 @@
             saveData();
         }
 
-        // --- 6.1 RISKS & OPPORTUNITIES ---
         function getRiskLevelInfo(score) {
             if (score >= 15) return { label: 'Crítico', badge: 'bg-rose-100 text-rose-800 border-rose-200' };
             if (score >= 10) return { label: 'Alto', badge: 'bg-amber-100 text-amber-800 border-amber-200' };
@@ -2094,7 +2554,6 @@
             lucide.createIcons();
         }
 
-        // --- 6.2 OBJECTIVES ---
         function renderObjectives() {
             const grid = document.getElementById('objectivesGrid');
             if (!appData.objectives.length) {
@@ -2136,7 +2595,6 @@
             lucide.createIcons();
         }
 
-        // --- 6.3 CHANGES ---
         function renderChanges() {
             const grid = document.getElementById('changesGrid');
             if (!appData.changes.length) {
@@ -2167,7 +2625,6 @@
             lucide.createIcons();
         }
 
-        // --- KPI INDICATORS ---
         function renderKpis() {
             const list = appData.sgqIndicators || [];
             const procSelect = document.getElementById('filterKpiProcess');
@@ -2297,7 +2754,7 @@
         }
 
         // =========================================================================
-        // 5. CRUD MODALS & HISTORY / NEW ANALYSIS MANAGEMENT
+        // 6. CRUD MODALS & HISTORY / NEW ANALYSIS MANAGEMENT
         // =========================================================================
         function deleteItem(collection, id) {
             appData[collection] = (appData[collection] || []).filter(item => item.id !== id);
@@ -2349,6 +2806,11 @@
         function openSettingsModal() {
             openModal("Configurações, Backup & Restauração", `
                 <div class="space-y-4 text-sm">
+                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+                        <h4 class="font-bold text-emerald-950">Aplicativo Instalável (PWA)</h4>
+                        <p class="text-xs text-emerald-800">Instale o sistema no computador ou celular para acesso rápido e funcionamento offline.</p>
+                        <button onclick="closeModal(); triggerPWAInstall();" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Instalar Aplicativo PWA</button>
+                    </div>
                     <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                         <h4 class="font-bold text-slate-900">Exportar / Importar Planilha Excel</h4>
                         <p class="text-xs text-slate-600">Salve uma cópia completa de todas as abas (4.1 a 6.3, SAG e KPIs) em formato .xlsx.</p>
@@ -2455,7 +2917,6 @@
             showToast(`Nova análise criada para "${orgInfo.name}"! A anterior foi mantida no Histórico.`, "success");
         }
 
-        // --- HISTORY MODAL & ACTIONS ---
         function openHistoryModal() {
             syncCurrentAnalysisToHistory();
             const history = getAnalysisHistory().sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
@@ -2587,7 +3048,7 @@
             showToast("Dados restaurados para o modelo padrão 2026–2027.", "info");
         }
 
-        // --- ITEM MODALS (4.1, 4.2, 4.4, 4.4.1, 5.3, 6.1, 6.2, 6.3, KPI) ---
+        // --- ITEM MODALS ---
         function openContextModal(id = null) {
             const item = id ? appData.contextIssues.find(i => i.id === id) : { quadrant: 'Força', dimension: 'Mercado/Competitivo', description: '', impact: '', monitoring: '' };
             openModal(id ? "Editar Questão de Contexto (4.1)" : "Nova Questão de Contexto (4.1)", `
@@ -3194,7 +3655,7 @@
         }
 
         // =========================================================================
-        // 6. EXCEL IMPORT & EXPORT ENGINE (SHEETJS)
+        // 7. EXCEL IMPORT & EXPORT ENGINE (SHEETJS)
         // =========================================================================
         function exportToExcel() {
             try {
@@ -3267,7 +3728,7 @@
         }
 
         // =========================================================================
-        // 7. INITIALIZATION
+        // 8. INITIALIZATION
         // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
             syncCurrentAnalysisToHistory();
