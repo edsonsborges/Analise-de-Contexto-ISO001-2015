@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Dynamic PWA Manifest & PNG Icon Generator (Chromium/Android/iOS Installable Ready) -->
+    <!-- Dynamic PWA Manifest & PNG Icon Generator -->
     <script>
         (function setupInstallablePWA() {
             function generatePngIcon(size) {
@@ -33,13 +33,11 @@
                 canvas.height = size;
                 const ctx = canvas.getContext('2d');
 
-                // Background gradient
                 const grad = ctx.createLinearGradient(0, 0, size, size);
                 grad.addColorStop(0, '#0f172a');
                 grad.addColorStop(1, '#1e40af');
                 ctx.fillStyle = grad;
 
-                // Rounded rectangle
                 const r = size * 0.22;
                 ctx.beginPath();
                 ctx.moveTo(r, 0);
@@ -54,14 +52,12 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Outer ring
                 ctx.strokeStyle = '#38bdf8';
                 ctx.lineWidth = size * 0.045;
                 ctx.beginPath();
                 ctx.arc(size * 0.5, size * 0.46, size * 0.28, 0, Math.PI * 2);
                 ctx.stroke();
 
-                // Checkmark
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = size * 0.06;
                 ctx.lineCap = 'round';
@@ -72,7 +68,6 @@
                 ctx.lineTo(size * 0.64, size * 0.37);
                 ctx.stroke();
 
-                // Label ISO 9001
                 ctx.fillStyle = '#93c5fd';
                 ctx.font = `bold ${Math.round(size * 0.09)}px sans-serif`;
                 ctx.textAlign = 'center';
@@ -150,6 +145,35 @@
             box-shadow: 0 4px 6px -1px rgba(30, 58, 138, 0.25);
         }
 
+        /* Interactive SVG Zone Styles */
+        .sag-zone-group {
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+        .sag-zone-group:hover .zone-rect {
+            stroke: #0284c7;
+            stroke-width: 3;
+            fill: #cbd5e1;
+        }
+        .sag-zone-active .zone-rect {
+            stroke: #0891b2 !important;
+            stroke-width: 4 !important;
+            fill: #e0f2fe !important;
+        }
+        .sag-edit-mode .sag-node-item {
+            cursor: grab;
+        }
+        .sag-edit-mode .sag-node-item:active {
+            cursor: grabbing;
+        }
+        .sag-edit-mode .sag-node-item:hover {
+            filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.75));
+        }
+        .sag-edge-hover:hover polyline {
+            stroke-width: 3.5;
+            filter: drop-shadow(0 0 4px rgba(14, 165, 233, 0.6));
+        }
+
         /* ==================== PRINT STYLES ==================== */
         #fullReportPrintArea {
             display: none;
@@ -165,8 +189,6 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-
-            /* Mode 1: Printing Full Consolidated Analysis Document */
             body.printing-full-report > header,
             body.printing-full-report > main,
             body.printing-full-report > footer,
@@ -194,13 +216,13 @@
                 margin-bottom: 14px;
             }
             .print-flowchart-wrapper {
-                zoom: 0.62;
                 width: 100%;
                 margin: 8px 0 12px 0;
             }
-            .print-flowchart-wrapper #sagFlowchartBoard {
-                min-width: 100% !important;
+            .print-flowchart-wrapper svg {
                 width: 100% !important;
+                height: auto !important;
+                max-height: 460px;
             }
             .print-table th,
             .print-table td {
@@ -254,45 +276,38 @@
 
                 <!-- Action Buttons -->
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <!-- Histórico de Análises -->
                     <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl border border-slate-700 transition" title="Histórico de Análises Anteriores">
                         <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
                         <span class="hidden xl:inline">Histórico</span>
                         <span id="historyCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">1</span>
                     </button>
 
-                    <!-- Nova Análise -->
                     <button onclick="openNewAnalysisModal()" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl transition shadow-sm" title="Iniciar uma nova Análise de Contexto">
                         <i data-lucide="file-plus-2" class="w-4 h-4"></i>
                         <span class="hidden lg:inline">Nova Análise</span>
                     </button>
 
-                    <!-- Único Botão de Impressão Geral -->
                     <button onclick="printFullAnalysis()" class="inline-flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-2 rounded-xl border border-slate-600 transition shadow-sm" title="Imprimir toda a Análise de Contexto (4.1 a 6.3 + SAG + KPIs) em um único documento">
                         <i data-lucide="printer" class="w-4 h-4 text-sky-300"></i>
                         <span class="hidden sm:inline">Imprimir Análise</span>
                     </button>
 
-                    <!-- PWA Install App Button -->
                     <button id="btnInstallPWA" onclick="triggerPWAInstall()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-2 rounded-xl transition shadow-sm" title="Instalar Aplicativo PWA no dispositivo">
                         <i data-lucide="download-cloud" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">Instalar App</span>
                     </button>
 
-                    <!-- Import Excel -->
                     <label class="cursor-pointer inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl border border-slate-700 transition" title="Importar planilha Excel (.xlsx / .xls)">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
                         <span class="hidden xl:inline">Importar</span>
                         <input type="file" id="excelInput" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleExcelImport(event)">
                     </label>
 
-                    <!-- Export Excel -->
                     <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-2 rounded-xl transition shadow-sm" title="Exportar todos os dados para Excel">
                         <i data-lucide="download" class="w-4 h-4"></i>
                         <span class="hidden xl:inline">Excel</span>
                     </button>
 
-                    <!-- Settings -->
                     <button onclick="openSettingsModal()" class="p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition" title="Configurações e Backup">
                         <i data-lucide="settings" class="w-5 h-5"></i>
                     </button>
@@ -355,7 +370,6 @@
 
         <!-- ==================== TAB: DASHBOARD ==================== -->
         <section id="view-dashboard" class="view-section space-y-6">
-            <!-- Organization Header Card -->
             <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">
@@ -462,7 +476,6 @@
 
             <!-- Charts & PDCA Map -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- SWOT Distribution Chart -->
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                     <h3 class="text-sm font-bold text-slate-800 mb-1">Distribuição SWOT (Item 4.1)</h3>
                     <p class="text-xs text-slate-500 mb-4">Forças, Fraquezas, Oportunidades e Ameaças</p>
@@ -471,7 +484,6 @@
                     </div>
                 </div>
 
-                <!-- Risk Level Chart -->
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                     <h3 class="text-sm font-bold text-slate-800 mb-1">Matriz de Riscos & Oportunidades (Item 6.1)</h3>
                     <p class="text-xs text-slate-500 mb-4">Classificação por Severidade / Impacto</p>
@@ -480,7 +492,6 @@
                     </div>
                 </div>
 
-                <!-- Normative Compliance Checklist 4.1 - 6.3 -->
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
                     <div>
                         <h3 class="text-sm font-bold text-slate-800 mb-1">Conformidade ISO 9001:2015</h3>
@@ -509,7 +520,6 @@
                 </button>
             </div>
 
-            <!-- Filter Bar -->
             <div class="flex flex-wrap items-center gap-2 bg-white p-3 rounded-2xl border border-slate-200/80">
                 <div class="relative flex-1 min-w-[200px]">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
@@ -535,7 +545,6 @@
                 </select>
             </div>
 
-            <!-- SWOT 4-Quadrant Summary Grid -->
             <div id="swotCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
         </section>
 
@@ -639,260 +648,66 @@
                 </div>
             </div>
 
-            <!-- Interactive Flowchart Diagram -->
+            <!-- Interactive Flowchart Diagram (Generated from fluxograma_sgq.json) -->
             <div id="sagFlowchartCard" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
                             <i data-lucide="network" class="w-4 h-4 text-cyan-600"></i>
-                            <span>Diagrama Esquemático de Interação dos Processos (4.4.1 b)</span>
+                            <span>Fluxograma Completo de Interação dos Processos do SGQ (4.4.1 b)</span>
                         </h3>
-                        <p class="text-xs text-slate-500 no-print">Clique em qualquer bloco de processo no fluxograma para filtrar e inspecionar seus procedimentos, registros e requisitos.</p>
+                        <p id="sagFlowchartHint" class="text-xs text-slate-500 no-print">Clique em qualquer área/zona do fluxograma para filtrar ou ative o <strong>Modo Edição</strong> para arrastar, editar, criar ou remover elementos e conexões.</p>
                     </div>
-                    <div class="flex items-center gap-2 no-print self-start">
-                        <button onclick="selectSagNode('ALL')" class="text-xs font-semibold text-cyan-700 hover:text-cyan-900 bg-cyan-50 px-3 py-1.5 rounded-xl border border-cyan-200">
+                    <div class="flex flex-wrap items-center gap-2 no-print self-start">
+                        <button id="btnToggleFlowEdit" onclick="toggleFlowchartEditMode()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            <span>Editar Fluxograma</span>
+                        </button>
+                        <button onclick="selectSagNode('ALL')" class="text-xs font-semibold text-cyan-700 hover:text-cyan-900 bg-cyan-50 px-3 py-1.5 rounded-xl border border-cyan-200 transition">
                             Mostrar Todos os Processos
                         </button>
                     </div>
                 </div>
 
-                <!-- Visual Flowchart Board -->
-                <div class="overflow-x-auto pb-2">
-                    <div id="sagFlowchartBoard" class="min-w-[1060px] bg-slate-100/95 rounded-2xl p-5 border border-slate-200 space-y-2">
-                        <!-- Top Row -->
-                        <div class="grid grid-cols-12 gap-3 items-stretch">
-                            <div onclick="selectSagNode('SAG-01')" id="node-SAG-01" class="sag-node col-span-5 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="text-[11px] font-bold italic text-blue-900">Indicador: Satisfação do cliente (NPS)</span>
-                                    <span class="text-sm font-extrabold text-blue-950">Vendas</span>
-                                </div>
-                                <div class="grid grid-cols-3 gap-2 text-[11px] text-center items-center">
-                                    <div class="bg-amber-300 border border-amber-600 rounded-lg p-1.5 font-semibold text-slate-900">Cliente Contato</div>
-                                    <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA006 / PA024 Vendas</div>
-                                    <div class="bg-indigo-900 text-white rounded-lg p-1.5 font-semibold">Docs Contato</div>
-                                    <div class="bg-white border-2 border-slate-600 rounded-lg p-1.5 font-bold text-slate-900">◇ É Viável? <span class="text-blue-700 text-[10px]">(Sim ➔)</span></div>
-                                    <div class="bg-white border-2 border-slate-600 rounded-lg p-1.5 font-bold text-slate-900">◇ Cotação Aprovada? <span class="text-rose-700 text-[10px]">(Não ➔ AC)</span></div>
-                                    <div class="bg-indigo-900 text-white rounded-lg p-1.5 font-semibold">PV SI Access</div>
-                                    <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">Análise Crítica Eng./Vendas</div>
-                                    <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA024 Emenda Contratos</div>
-                                    <div class="bg-white border-2 border-slate-600 rounded-lg p-1.5 font-bold text-slate-900">◇ Produto Novo? <span class="text-blue-700 text-[10px]">(Sim / Não)</span></div>
-                                </div>
-                            </div>
-
-                            <div onclick="selectSagNode('SAG-04')" id="node-SAG-04" class="sag-node col-span-4 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs relative">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="text-[11px] font-bold italic text-blue-900">Indicador: Avaliação Fornecedor</span>
-                                    <span class="text-sm font-extrabold text-blue-950">Suprimentos</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-2 text-[11px] text-center">
-                                    <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PI001 Recebimento</div>
-                                    <div class="bg-white border-2 border-slate-600 rounded-lg p-1.5 font-bold text-slate-900">◇ MP OK? <span class="text-blue-700 text-[10px]">(Sim ⬇)</span> / <span class="text-rose-700 text-[10px]">(Não ➔)</span></div>
-                                    <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA003 / PA004 Compras</div>
-                                    <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA027/PA009 Ident. e Rastr.</div>
-                                    <div class="bg-indigo-900 text-white rounded-lg p-1.5 font-semibold">Pedido</div>
-                                    <div class="bg-indigo-900 text-white rounded-lg p-1.5 font-semibold">NF Fornec. Certificado / Etiquetas</div>
-                                </div>
-                            </div>
-
-                            <div onclick="selectSagNode('SAG-09')" id="node-SAG-09" class="sag-node col-span-3 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="text-xs font-extrabold text-blue-950">Medição, Análise e Melhoria</span>
-                                </div>
-                                <div class="space-y-1.5 text-[11px] text-center">
-                                    <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA021 Ações Corretivas (SACP)</div>
-                                    <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA012 Auditoria Interna (FR002)</div>
-                                    <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA013 Controle Produto NC (FR010)</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Bridge Row 1 <-> Row 2 -->
-                        <div class="grid grid-cols-12 gap-3 items-center py-1.5">
-                            <div class="col-span-3 flex flex-col items-center">
-                                <div class="flex items-center gap-1.5 text-blue-700 font-extrabold text-xs">
-                                    <svg class="w-7 h-7 text-blue-700 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-8-8h5V3h6v10h5l-8 8z"/></svg>
-                                    <span>Produto Novo = Sim</span>
-                                </div>
-                                <div class="w-full bg-white border-2 border-slate-800 rounded-full py-1.5 px-3 text-center text-xs font-extrabold text-slate-900 shadow-sm my-1">
-                                    Requisitos Técnicos
-                                </div>
-                                <div class="flex items-center gap-1.5 text-blue-700 font-extrabold text-xs">
-                                    <svg class="w-7 h-7 text-blue-700 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-8-8h5V3h6v10h5l-8 8z"/></svg>
-                                    <span>Para PA033 Engenharia</span>
-                                </div>
-                            </div>
-
-                            <div class="col-span-5 flex flex-col items-center">
-                                <div class="flex items-center justify-around w-full text-blue-700 font-extrabold text-xs">
-                                    <span class="flex items-center gap-1">
-                                        <svg class="w-7 h-7 text-blue-700 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5l-9 9h4v5H5v-9h5l9-9z"/></svg>
-                                        Projeto OK = Sim
-                                    </span>
-                                    <span class="flex items-center gap-1">
-                                        <svg class="w-7 h-7 text-blue-700 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-8-8h5V3h6v10h5l-8 8z"/></svg>
-                                        Produto Novo = Não
-                                    </span>
-                                </div>
-                                <div class="w-full bg-white border-2 border-slate-800 rounded-full py-1.5 px-3 text-center text-xs font-extrabold text-slate-900 shadow-sm my-1">
-                                    Programa Produção
-                                </div>
-                                <div class="flex items-center gap-1.5 text-blue-700 font-extrabold text-xs">
-                                    <svg class="w-7 h-7 text-blue-700 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-8-8h5V3h6v10h5l-8 8z"/></svg>
-                                    <span>Alimenta PA011 Estoque e PA017 PCP</span>
-                                </div>
-                            </div>
-
-                            <div class="col-span-4 grid grid-cols-2 gap-2 items-center">
-                                <div class="bg-rose-50 border-2 border-rose-300 rounded-xl p-2 flex flex-col items-center text-center">
-                                    <svg class="w-8 h-8 text-rose-600" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l8 8h-5v10H9V11H4l8-8z"/></svg>
-                                    <span class="text-[11px] font-extrabold text-rose-700 leading-tight mt-0.5">MP no Estoque? = Não<br>Aciona Compras</span>
-                                </div>
-                                <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-2 flex flex-col items-center text-center">
-                                    <svg class="w-8 h-8 text-amber-700" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-8-8h5V3h6v10h5l-8 8z"/></svg>
-                                    <span class="text-[11px] font-extrabold text-amber-900 leading-tight mt-0.5">Estoca MP<br>no Armazém</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Middle Row -->
-                        <div class="grid grid-cols-12 gap-3 items-stretch">
-                            <div onclick="selectSagNode('SAG-02')" id="node-SAG-02" class="sag-node col-span-3 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs flex flex-col justify-between">
-                                <div>
-                                    <div class="flex items-center justify-between mb-2">
-                                        <span class="text-xs font-extrabold text-blue-950">Projeto e Desenvolvimento</span>
-                                        <span class="text-[10px] font-bold bg-indigo-900 text-white px-1.5 py-0.5 rounded">FR057/FR061</span>
-                                    </div>
-                                    <div class="space-y-1.5 text-[11px] text-center">
-                                        <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA033 Engenharia</div>
-                                        <div class="flex justify-center"><svg class="w-5 h-5 text-blue-700" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-8-8h5V3h6v10h5l-8 8z"/></svg></div>
-                                        <div class="bg-white border-2 border-slate-600 rounded-lg p-1.5 font-bold text-slate-900">
-                                            ◇ Projeto OK? <span class="text-blue-700 text-[10px]">(Sim ⬆)</span>
-                                        </div>
-                                        <div class="text-[10px] font-bold text-slate-800">⇕ Não (Revisão Técnica)</div>
-                                        <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PT058 / PT062 <span class="text-[10px] text-blue-950">(↺ PA033)</span></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div onclick="selectSagNode('SAG-03')" id="node-SAG-03" class="sag-node col-span-4 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs flex flex-col justify-between">
-                                <div>
-                                    <div class="flex items-center justify-between mb-2">
-                                        <span class="text-xs font-extrabold text-blue-950">PCP / Estoque</span>
-                                        <span class="text-[10px] font-bold bg-indigo-900 text-white px-1.5 py-0.5 rounded">OP • Etiquetas</span>
-                                    </div>
-                                    <div class="grid grid-cols-2 gap-2 text-[11px] text-center items-center">
-                                        <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA011 Estoque <span class="block text-[10px] text-blue-950">⬆ Prog. Produção</span></div>
-                                        <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA017 PCP <span class="block text-[10px] text-blue-950">⬇ Emite OP</span></div>
-                                        <div class="bg-white border-2 border-slate-600 rounded-lg p-1.5 font-bold text-slate-900">
-                                            ◇ Baixou Mínimo?
-                                            <span class="block text-[10px] text-blue-700">Sim ⬆ PA011 | Não ➔ Est.</span>
-                                        </div>
-                                        <div class="bg-white border-2 border-slate-600 rounded-lg p-1.5 font-bold text-slate-900">
-                                            ◇ MP no Estoque?
-                                            <span class="block text-[10px] text-blue-700">Sim ⬅ Baixou Mín.</span>
-                                            <span class="block text-[10px] text-rose-700">Não ⬆ Compras</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-span-2 bg-amber-100/90 border-2 border-amber-600 rounded-xl p-3 flex flex-col items-center justify-between text-center">
-                                <div class="w-full py-2 px-1 bg-amber-600/90 border border-amber-900 rounded-lg text-[11px] font-extrabold text-white leading-tight">
-                                    ▲ Estoca MP e Material Semiacabado
-                                </div>
-                                <div class="my-1 flex flex-col items-center text-blue-800 font-extrabold text-[10px]">
-                                    <span>Baixou Mínimo? = Não</span>
-                                    <svg class="w-8 h-8 text-blue-700" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-8-8h5V3h6v10h5l-8 8z"/></svg>
-                                </div>
-                                <div class="w-full py-2 px-1 bg-amber-600/90 border border-amber-900 rounded-lg text-[11px] font-extrabold text-white leading-tight">
-                                    Retira material do estoque
-                                </div>
-                                <span class="mt-1.5 px-2 py-0.5 rounded bg-indigo-900 text-white text-[10px] font-bold">Sistema Datalink</span>
-                            </div>
-
-                            <div class="col-span-3 flex flex-col justify-between gap-2">
-                                <div onclick="selectSagNode('SAG-08')" id="node-SAG-08" class="sag-node cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-2.5 transition">
-                                    <div class="flex items-center justify-between mb-1">
-                                        <span class="text-xs font-extrabold text-blue-950">Análise Direção</span>
-                                        <span class="text-[10px] font-bold bg-indigo-900 text-white px-1.5 py-0.5 rounded">Ata AC</span>
-                                    </div>
-                                    <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1 text-center text-[11px] font-semibold text-slate-900">PA020 Análise Crítica SGQ</div>
-                                </div>
-                                <div class="flex items-center justify-center gap-2 text-slate-700 font-bold text-[10px]">
-                                    <svg class="w-6 h-6 text-slate-700" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l5 5h-3v10h3l-5 5-5-5h3V7H7l5-5z"/></svg>
-                                    <span>Análise Crítica & Competências</span>
-                                </div>
-                                <div onclick="selectSagNode('SAG-07')" id="node-SAG-07" class="sag-node cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-2.5 transition">
-                                    <div class="flex items-center justify-between mb-1">
-                                        <span class="text-xs font-extrabold text-blue-950">RH</span>
-                                        <span class="text-[10px] font-bold bg-indigo-900 text-white px-1.5 py-0.5 rounded">FR011</span>
-                                    </div>
-                                    <div class="grid grid-cols-2 gap-1.5 text-[11px] text-center">
-                                        <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1 font-semibold text-slate-900">PA016 Cargos</div>
-                                        <div class="bg-lime-500 border-x-4 border-lime-700 rounded-lg p-1 font-semibold text-slate-900">PA022 Trein.</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Bridge Row 2 -> Row 3 -->
-                        <div class="grid grid-cols-12 gap-3 items-center py-1.5">
-                            <div class="col-span-8 flex items-center justify-center gap-3 bg-blue-50 border-2 border-blue-300 rounded-xl py-1.5 px-4">
-                                <svg class="w-8 h-8 text-blue-700 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-8-8h5V3h6v10h5l-8 8z"/></svg>
-                                <span class="text-xs font-extrabold text-blue-900">Matéria-Prima + Ordem de Produção (OP) entram na Linha de Fabricação</span>
-                            </div>
-                            <div class="col-span-4 flex items-center justify-center gap-2 bg-rose-50 border-2 border-rose-300 rounded-xl py-1.5 px-3">
-                                <svg class="w-7 h-7 text-rose-600 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l8 8h-5v10H9V11H4l8-8z"/></svg>
-                                <span class="text-[11px] font-extrabold text-rose-800 leading-tight">Produto Não OK /NC ➔ Medição & Melhoria (PA013)</span>
-                            </div>
-                        </div>
-
-                        <!-- Bottom Row -->
-                        <div class="grid grid-cols-12 gap-3 items-stretch">
-                            <div onclick="selectSagNode('SAG-05')" id="node-SAG-05" class="sag-node col-span-7 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="text-sm font-extrabold text-blue-950">Fabricação (Cabos & Conectores)</span>
-                                    <span class="text-[11px] font-bold italic text-blue-900">Indicador: Reduzir desperdício</span>
-                                </div>
-                                <div class="grid grid-cols-4 gap-2 text-[11px] text-center">
-                                    <div class="bg-sky-400 border border-sky-700 rounded-lg p-1.5 font-semibold text-slate-900">Trefila / Trança / Extrusora / Repase (FR003/Sikora)</div>
-                                    <div class="bg-sky-400 border border-sky-700 rounded-lg p-1.5 font-semibold text-slate-900">Montagem Auto Controle (FR003B) & Terceirização</div>
-                                    <div class="bg-lime-500 border border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA035 Aud. Proc. • PA007/023 Inspeção (FR053)</div>
-                                    <div class="bg-lime-500 border border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">Testes Finais (FR041/054) • PA027/009 Rastr.</div>
-                                </div>
-                            </div>
-
-                            <div class="col-span-1 flex flex-col items-center justify-center bg-blue-50 border-2 border-blue-300 rounded-xl p-1.5 text-center">
-                                <span class="text-[10px] font-extrabold text-blue-800 leading-tight">Produto OK? Sim</span>
-                                <svg class="w-10 h-10 text-blue-700 my-1" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12l-8-8v5H3v6h10v5l8-8z"/></svg>
-                                <span class="text-[10px] font-bold text-blue-900 leading-tight">Expide</span>
-                            </div>
-
-                            <div onclick="selectSagNode('SAG-06')" id="node-SAG-06" class="sag-node col-span-4 cursor-pointer bg-slate-300/90 hover:bg-slate-300 border-2 border-slate-600 rounded-xl p-3.5 transition shadow-xs">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="text-[11px] font-bold italic text-blue-900">Indicador: Prazo prometido</span>
-                                    <span class="text-sm font-extrabold text-blue-950">Expedição</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-2 text-[11px] text-center">
-                                    <div class="bg-lime-500 border border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA027/PA009 Ident. e Rastr.</div>
-                                    <div class="bg-lime-500 border border-lime-700 rounded-lg p-1.5 font-semibold text-slate-900">PA034 Expedição</div>
-                                    <div class="bg-amber-300 border border-amber-600 rounded-lg p-1.5 font-semibold text-slate-900">Envia ao Cliente</div>
-                                    <div class="bg-indigo-900 text-white rounded-lg p-1.5 font-semibold">NF / FR041 / FR054</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Legend Bar -->
-                        <div class="pt-3 border-t border-slate-300 flex flex-wrap items-center justify-between gap-3 text-[11px] font-medium text-slate-700">
-                            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-400 border border-slate-600 inline-block"></span> Processos</span>
-                            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-lime-500 border border-lime-700 inline-block"></span> Procedimentos (PA/PI/PT)</span>
-                            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-indigo-900 inline-block"></span> Registros (FR/OP/Ata)</span>
-                            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-300 border border-amber-600 inline-block"></span> Processo Externo / Entrada</span>
-                            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-sky-400 border border-sky-700 inline-block"></span> Materiais com Inspeção</span>
-                            <span class="flex items-center gap-1.5 text-rose-700 font-bold">⬆➔ Fluxo Não Conforme (NC / Compras)</span>
-                            <span class="flex items-center gap-1.5 text-blue-700 font-bold">⬇➔ Fluxo Conforme</span>
-                        </div>
+                <!-- Flowchart Editor Toolbar (Visible when Edit Mode is active) -->
+                <div id="sagFlowEditorToolbar" class="hidden no-print p-3 rounded-xl bg-amber-50/90 border border-amber-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openFlowNodeModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold shadow-xs transition">
+                            <i data-lucide="plus-square" class="w-3.5 h-3.5"></i>
+                            <span>+ Novo Elemento</span>
+                        </button>
+                        <button onclick="openFlowEdgeModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition">
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                            <span>+ Nova Conexão</span>
+                        </button>
+                        <button onclick="resetFlowchartToDefault()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Restaurar Fluxo Original</span>
+                        </button>
                     </div>
+                    <span class="text-[11px] font-medium text-amber-900">
+                        💡 <strong>Dica:</strong> Arraste os elementos para reposicionar • Clique em um elemento ou seta para editar/excluir.
+                    </span>
+                </div>
+
+                <!-- Visual Flowchart SVG Container -->
+                <div class="overflow-x-auto pb-2">
+                    <div id="sagFlowchartBoard" class="min-w-[1120px] bg-slate-100/95 rounded-2xl p-3 border border-slate-200">
+                        <!-- Rendered dynamically via renderSagFlowchartSvg() -->
+                    </div>
+                </div>
+
+                <!-- Legend Bar -->
+                <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-[11px] font-medium text-slate-700">
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-300 border-2 border-slate-600 inline-block"></span> Macroprocessos (Zonas)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-lime-500 border-x-2 border-lime-800 inline-block"></span> Procedimentos (PA / PI / PT)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-indigo-950 inline-block"></span> Registros / Docs (FR / OP / Ata)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-300 border border-amber-700 inline-block"></span> Processo Externo / Armazenagem</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-sky-400 border border-sky-800 inline-block"></span> Inspeção / Autocontrole</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rotate-45 bg-white border border-slate-700 inline-block"></span> Decisão</span>
+                    <span class="flex items-center gap-1.5 text-blue-700 font-bold">───▶ Fluxo Normal</span>
+                    <span class="flex items-center gap-1.5 text-rose-700 font-bold">───▶ Fluxo NC / Compras</span>
+                    <span class="flex items-center gap-1.5 text-emerald-700 font-bold">- - -▶ Auditoria / Crítica</span>
                 </div>
             </div>
 
@@ -1131,11 +946,183 @@
 
     <script>
         // =========================================================================
-        // 1. STORAGE KEYS, DEFAULT DATA & STATE INITIALIZATION
+        // 1. STORAGE KEYS, FLOWCHART JSON DATA & DEFAULT STATE
         // =========================================================================
         const STORAGE_KEY = 'analise_contexto_iso9001_v2026';
         const HISTORY_STORAGE_KEY = 'analise_contexto_iso9001_history_v1';
         const ACTIVE_ID_KEY = 'analise_contexto_iso9001_active_id_v1';
+
+        const sgqFlowchartData = {
+            zoneToSagMap: {
+                "z_vendas": "SAG-01",
+                "z_proj": "SAG-02",
+                "z_pcp": "SAG-03",
+                "z_suprimentos": "SAG-04",
+                "z_fabricacao": "SAG-05",
+                "z_expedicao": "SAG-06",
+                "z_rh": "SAG-07",
+                "z_direcao": "SAG-08",
+                "z_medicao": "SAG-09"
+            },
+            nodes: [
+                { "id": "z_vendas", "type": "zone", "x": 20, "y": 20, "w": 620, "h": 370, "label": "Vendas", "indicator": "Indicador - Satisfação do cliente", "titleAlign": "right" },
+                { "id": "z_suprimentos", "type": "zone", "x": 660, "y": 20, "w": 360, "h": 310, "label": "Suprimentos", "indicator": "Indicador - Avaliação de Fornecedor", "titleAlign": "left" },
+                { "id": "z_medicao", "type": "zone", "x": 1040, "y": 20, "w": 400, "h": 310, "label": "Medição Análise melhoria", "indicator": "", "titleAlign": "right" },
+                { "id": "z_proj", "type": "zone", "x": 20, "y": 460, "w": 290, "h": 270, "label": "Projeto e Desenvolvimento", "indicator": "", "verticalTitle": true },
+                { "id": "z_pcp", "type": "zone", "x": 325, "y": 460, "w": 540, "h": 230, "label": "PCP/Estoque", "indicator": "", "titleAlign": "bottom" },
+                { "id": "z_direcao", "type": "zone", "x": 1090, "y": 390, "w": 350, "h": 140, "label": "Análise Direção", "indicator": "", "titleAlign": "bottom-left" },
+                { "id": "z_rh", "type": "zone", "x": 1090, "y": 545, "w": 350, "h": 165, "label": "RH", "indicator": "", "titleAlign": "right" },
+                { "id": "z_fabricacao", "type": "zone", "x": 10, "y": 800, "w": 1070, "h": 520, "label": "Fabricação", "indicator": "Indicador - Reduzir desperdício", "titleAlign": "top-left" },
+                { "id": "z_expedicao", "type": "zone", "x": 1110, "y": 740, "w": 350, "h": 580, "label": "Expedição", "indicator": "Indicador - Entregar produtos no prazo prometido", "titleAlign": "bottom-right", "verticalIndicator": true },
+                { "id": "v_cliente", "type": "external", "x": 140, "y": 55, "w": 100, "h": 80, "label": "Cliente\nContato" },
+                { "id": "v_nps", "type": "record", "x": 45, "y": 140, "w": 65, "h": 42, "label": "NPS" },
+                { "id": "v_pa006", "type": "procedure", "x": 365, "y": 65, "w": 135, "h": 42, "label": "PA006 /\nPA024\nVendas" },
+                { "id": "v_docs", "type": "record", "x": 540, "y": 72, "w": 90, "h": 52, "label": "Docs\nContato" },
+                { "id": "v_viavel", "type": "decision", "x": 130, "y": 185, "w": 110, "h": 85, "label": "É\nViável?" },
+                { "id": "v_pa024", "type": "procedure", "x": 475, "y": 165, "w": 135, "h": 42, "label": "PA024\nEmenda a\nContratos" },
+                { "id": "v_cotacao", "type": "decision", "x": 265, "y": 245, "w": 110, "h": 85, "label": "Cotação\nAprovada?" },
+                { "id": "v_pvsi", "type": "record", "x": 475, "y": 265, "w": 135, "h": 42, "label": "PV SI Access" },
+                { "id": "v_analise", "type": "procedure", "x": 95, "y": 325, "w": 140, "h": 42, "label": "Análise\nCrítica Engenharia\ne Vendas" },
+                { "id": "v_prodnovo", "type": "decision", "x": 495, "y": 325, "w": 95, "h": 75, "label": "Produto\nNovo?" },
+                { "id": "req_tec", "type": "pill", "x": 95, "y": 412, "w": 140, "h": 38, "label": "Requisitos\nTécnicos" },
+                { "id": "prog_prod", "type": "pill", "x": 470, "y": 412, "w": 140, "h": 38, "label": "Programa\nProdução" },
+                { "id": "pd_fr057", "type": "record", "x": 25, "y": 470, "w": 60, "h": 40, "label": "FR057\nFR061" },
+                { "id": "pd_pa033", "type": "procedure", "x": 95, "y": 500, "w": 135, "h": 42, "label": "PA033\nEngenharia" },
+                { "id": "pd_projok", "type": "decision", "x": 120, "y": 575, "w": 85, "h": 65, "label": "Projeto\nOK?" },
+                { "id": "pd_pt058", "type": "procedure", "x": 95, "y": 675, "w": 135, "h": 42, "label": "PT058\nPT062" },
+                { "id": "pcp_etiq", "type": "record", "x": 335, "y": 468, "w": 65, "h": 32, "label": "Etiquetas" },
+                { "id": "pcp_pa011", "type": "procedure", "x": 335, "y": 510, "w": 125, "h": 42, "label": "PA011\nEstoque" },
+                { "id": "pcp_pa017", "type": "procedure", "x": 525, "y": 510, "w": 125, "h": 42, "label": "PA017\nPCP" },
+                { "id": "pcp_op", "type": "record", "x": 645, "y": 575, "w": 85, "h": 40, "label": "OP" },
+                { "id": "pcp_mpest", "type": "decision", "x": 745, "y": 495, "w": 100, "h": 80, "label": "MP no\nEstoque?" },
+                { "id": "pcp_baixou", "type": "decision", "x": 390, "y": 590, "w": 95, "h": 75, "label": "Baixou\nMínimo?" },
+                { "id": "sup_pi001", "type": "procedure", "x": 710, "y": 75, "w": 135, "h": 42, "label": "PI001\nRecebimento" },
+                { "id": "sup_mpok", "type": "decision", "x": 880, "y": 55, "w": 85, "h": 70, "label": "MP\nOK?" },
+                { "id": "sup_nfforn", "type": "record", "x": 810, "y": 125, "w": 95, "h": 42, "label": "NF Fornec\nCertificado" },
+                { "id": "sup_compramp", "type": "external", "x": 740, "y": 145, "w": 75, "h": 65, "label": "Compra\nMP" },
+                { "id": "sup_etiq", "type": "record", "x": 810, "y": 175, "w": 80, "h": 36, "label": "Etiquetas" },
+                { "id": "sup_entramp", "type": "triangle-down", "x": 895, "y": 170, "w": 55, "h": 55, "label": "Entra\nMP" },
+                { "id": "sup_pa003", "type": "procedure", "x": 710, "y": 230, "w": 135, "h": 42, "label": "PA003/\nPA004\nCompras" },
+                { "id": "sup_pedido", "type": "record", "x": 710, "y": 285, "w": 80, "h": 38, "label": "Pedido" },
+                { "id": "sup_pa027", "type": "procedure", "x": 860, "y": 245, "w": 145, "h": 42, "label": "PA027/PA009\nIdentificação e\nRastreabilidade" },
+                { "id": "cen_estoca_arr", "type": "transport", "x": 905, "y": 340, "w": 45, "h": 120, "label": "Estoca", "dir": "down" },
+                { "id": "cen_armazena", "type": "triangle-up", "x": 870, "y": 470, "w": 115, "h": 95, "label": "Estoca\nMP e\nMaterial\nSemiacabado" },
+                { "id": "cen_retira_arr", "type": "transport", "x": 900, "y": 580, "w": 55, "h": 195, "label": "Retira material\ndo estoque", "dir": "down" },
+                { "id": "cen_datalink", "type": "record", "x": 990, "y": 650, "w": 75, "h": 42, "label": "Sistema\nDatalink" },
+                { "id": "med_pa021", "type": "procedure", "x": 1165, "y": 55, "w": 185, "h": 42, "label": "PA021 Ações\nCorretivas" },
+                { "id": "med_fr002", "type": "record", "x": 1185, "y": 105, "w": 65, "h": 32, "label": "FR002" },
+                { "id": "med_sacp", "type": "record", "x": 1330, "y": 105, "w": 65, "h": 32, "label": "SACP" },
+                { "id": "med_fr010", "type": "record", "x": 1055, "y": 135, "w": 70, "h": 42, "label": "FR010" },
+                { "id": "med_pa012", "type": "procedure", "x": 1210, "y": 145, "w": 145, "h": 42, "label": "PA012\nAuditoria\nInterna" },
+                { "id": "med_pa013", "type": "procedure", "x": 1090, "y": 190, "w": 165, "h": 42, "label": "PA013 Controle\nde Produto não\nConforme" },
+                { "id": "med_entranc", "type": "triangle-down", "x": 1120, "y": 255, "w": 80, "h": 65, "label": "Entra\nProduto\nCliente\nNC" },
+                { "id": "dir_ata", "type": "record", "x": 1125, "y": 415, "w": 85, "h": 42, "label": "Ata\nAnálise Crítica" },
+                { "id": "dir_pa020", "type": "procedure", "x": 1255, "y": 465, "w": 145, "h": 42, "label": "PA020\nAnálise\nCrítica SGQ" },
+                { "id": "rh_pa016", "type": "procedure", "x": 1125, "y": 565, "w": 145, "h": 42, "label": "PA016\nDescrição\nde Cargos" },
+                { "id": "rh_pa022", "type": "procedure", "x": 1125, "y": 640, "w": 145, "h": 42, "label": "PA022\nTreinamento" },
+                { "id": "rh_fr011", "type": "record", "x": 1300, "y": 645, "w": 65, "h": 36, "label": "FR011" },
+                { "id": "fab_trefila", "type": "inspection", "x": 55, "y": 845, "w": 85, "h": 85, "label": "Trefila\nAuto\nControle" },
+                { "id": "fab_fr003_1", "type": "record", "x": 15, "y": 945, "w": 60, "h": 35, "label": "FR003" },
+                { "id": "fab_fr003_2", "type": "record", "x": 190, "y": 890, "w": 75, "h": 35, "label": "FR003" },
+                { "id": "fab_pa035", "type": "procedure", "x": 190, "y": 955, "w": 145, "h": 42, "label": "PA035(PF's)\nAuditoria de\nProcessos" },
+                { "id": "fab_tranca", "type": "inspection", "x": 55, "y": 1005, "w": 85, "h": 85, "label": "Trança\nAuto\nControle" },
+                { "id": "fab_fr003_3", "type": "record", "x": 15, "y": 1105, "w": 60, "h": 35, "label": "FR003" },
+                { "id": "fab_extrusora", "type": "inspection", "x": 55, "y": 1170, "w": 85, "h": 85, "label": "Extrusora\nAuto\nControle" },
+                { "id": "fab_fr003_4", "type": "record", "x": 15, "y": 1265, "w": 68, "h": 38, "label": "FR003\nSikora" },
+                { "id": "fab_repase", "type": "inspection", "x": 250, "y": 1170, "w": 85, "h": 85, "label": "Repase\nAuto\nControle" },
+                { "id": "fab_fr003_5", "type": "record", "x": 290, "y": 1265, "w": 60, "h": 32, "label": "FR003" },
+                { "id": "fab_produto", "type": "decision", "x": 295, "y": 845, "w": 85, "h": 75, "label": "Produto?" },
+                { "id": "fab_terceirizada", "type": "decision", "x": 420, "y": 840, "w": 110, "h": 85, "label": "Tem\nOperação\nTerceirizada ?" },
+                { "id": "fab_processa", "type": "transport", "x": 555, "y": 855, "w": 220, "h": 55, "label": "Processa\nMaterial", "dir": "left" },
+                { "id": "fab_etiq", "type": "record", "x": 785, "y": 820, "w": 65, "h": 30, "label": "Etiquetas" },
+                { "id": "fab_enviaforn", "type": "external", "x": 430, "y": 970, "w": 90, "h": 75, "label": "Envia p/\nFornec" },
+                { "id": "fab_retorna", "type": "triangle-down", "x": 650, "y": 975, "w": 80, "h": 65, "label": "Retorna\nMaterial\nSemi" },
+                { "id": "fab_fr053", "type": "record", "x": 940, "y": 945, "w": 60, "h": 30, "label": "FR053" },
+                { "id": "fab_pa007", "type": "procedure", "x": 865, "y": 985, "w": 155, "h": 42, "label": "PA007/PA023\nInspeção\ne rastreabilidade" },
+                { "id": "fab_montagem", "type": "inspection", "x": 420, "y": 1095, "w": 85, "h": 85, "label": "Montagem\nAuto\nControle" },
+                { "id": "fab_fr003b", "type": "record", "x": 470, "y": 1190, "w": 75, "h": 35, "label": "FR003B" },
+                { "id": "fab_fr041", "type": "record", "x": 660, "y": 1060, "w": 70, "h": 38, "label": "FR041\nFR054" },
+                { "id": "fab_testes", "type": "procedure", "x": 625, "y": 1115, "w": 140, "h": 42, "label": "Testes\nFinais" },
+                { "id": "fab_matok", "type": "decision", "x": 900, "y": 1095, "w": 85, "h": 75, "label": "Material\nOK?" },
+                { "id": "fab_prodok", "type": "decision", "x": 650, "y": 1220, "w": 85, "h": 75, "label": "Produto\nOK?" },
+                { "id": "exp_baixou", "type": "decision", "x": 1225, "y": 745, "w": 95, "h": 75, "label": "Baixou\nMínimo?" },
+                { "id": "exp_envia", "type": "external", "x": 1225, "y": 855, "w": 95, "h": 80, "label": "Envia\nao\nCliente" },
+                { "id": "exp_nf", "type": "record", "x": 1350, "y": 880, "w": 75, "h": 42, "label": "NF/FR041/\nFR054" },
+                { "id": "exp_pa034", "type": "procedure", "x": 1205, "y": 980, "w": 135, "h": 42, "label": "PA034\nExpedição" },
+                { "id": "exp_expede_arr", "type": "transport", "x": 1245, "y": 1075, "w": 55, "h": 170, "label": "Expede produto\nAcabado", "dir": "up" },
+                { "id": "exp_pa027", "type": "procedure", "x": 1195, "y": 1265, "w": 155, "h": 42, "label": "PA027/PA009\nIdentificação e\nRastreabilidade" },
+                { "id": "exp_etiq", "type": "record", "x": 1375, "y": 1272, "w": 65, "h": 32, "label": "Etiquetas" }
+            ],
+            edges: [
+                { "id": "e1", "source": "v_cliente", "target": "v_pa006", "style": "normal", "routing": "orthogonal" },
+                { "id": "e2", "source": "v_cliente", "target": "v_nps", "style": "doc", "routing": "straight" },
+                { "id": "e3", "source": "v_pa006", "target": "v_docs", "style": "doc", "routing": "straight" },
+                { "id": "e4", "source": "v_pa006", "target": "v_viavel", "style": "normal", "routing": "orthogonal" },
+                { "id": "e5", "source": "v_viavel", "target": "v_cotacao", "label": "Sim", "style": "normal", "routing": "orthogonal" },
+                { "id": "e6", "source": "v_viavel", "target": "v_pa024", "label": "Não", "style": "audit", "routing": "orthogonal" },
+                { "id": "e7", "source": "v_viavel", "target": "v_analise", "label": "Não", "style": "audit", "routing": "orthogonal" },
+                { "id": "e8", "source": "v_analise", "target": "v_cotacao", "label": "Não", "style": "nc", "routing": "orthogonal" },
+                { "id": "e9", "source": "v_cotacao", "target": "v_pvsi", "label": "Sim", "style": "normal", "routing": "orthogonal" },
+                { "id": "e10", "source": "v_pvsi", "target": "v_pa024", "style": "audit", "routing": "orthogonal" },
+                { "id": "e11", "source": "v_pa024", "target": "v_docs", "style": "doc", "routing": "straight" },
+                { "id": "e12", "source": "v_pvsi", "target": "v_prodnovo", "style": "normal", "routing": "orthogonal" },
+                { "id": "e13", "source": "v_prodnovo", "target": "req_tec", "label": "Sim", "style": "normal", "routing": "orthogonal" },
+                { "id": "e14", "source": "v_prodnovo", "target": "prog_prod", "label": "Não", "style": "normal", "routing": "orthogonal" },
+                { "id": "e15", "source": "req_tec", "target": "pd_pa033", "style": "normal", "routing": "orthogonal" },
+                { "id": "e16", "source": "pd_fr057", "target": "pd_pa033", "style": "doc", "routing": "straight" },
+                { "id": "e17", "source": "pd_pa033", "target": "pd_projok", "style": "normal", "routing": "orthogonal" },
+                { "id": "e18", "source": "pd_projok", "target": "prog_prod", "label": "Sim", "style": "normal", "routing": "orthogonal" },
+                { "id": "e19", "source": "pd_projok", "target": "pd_pt058", "label": "Não", "style": "audit", "routing": "orthogonal" },
+                { "id": "e20", "source": "pd_pt058", "target": "pd_pa033", "style": "normal", "routing": "orthogonal" },
+                { "id": "e21", "source": "prog_prod", "target": "pcp_pa011", "style": "normal", "routing": "orthogonal" },
+                { "id": "e22", "source": "prog_prod", "target": "pcp_pa017", "style": "normal", "routing": "orthogonal" },
+                { "id": "e23", "source": "pcp_pa011", "target": "pcp_baixou", "label": "Sim", "style": "normal", "routing": "orthogonal" },
+                { "id": "e24", "source": "pcp_pa017", "target": "pcp_op", "style": "normal", "routing": "orthogonal" },
+                { "id": "e25", "source": "pcp_op", "target": "pcp_mpest", "style": "normal", "routing": "orthogonal" },
+                { "id": "e26", "source": "pcp_mpest", "target": "sup_pa003", "label": "Não", "style": "nc", "routing": "orthogonal" },
+                { "id": "e27", "source": "pcp_mpest", "target": "pcp_baixou", "label": "Sim", "style": "normal", "routing": "orthogonal" },
+                { "id": "e28", "source": "pcp_baixou", "target": "cen_retira_arr", "label": "Não", "style": "normal", "routing": "orthogonal" },
+                { "id": "e29", "source": "sup_pa003", "target": "sup_compramp", "style": "normal", "routing": "orthogonal" },
+                { "id": "e30", "source": "sup_compramp", "target": "sup_pi001", "style": "normal", "routing": "orthogonal" },
+                { "id": "e31", "source": "sup_pi001", "target": "sup_mpok", "style": "normal", "routing": "orthogonal" },
+                { "id": "e32", "source": "sup_mpok", "target": "sup_entramp", "label": "Sim", "style": "normal", "routing": "orthogonal" },
+                { "id": "e33", "source": "sup_mpok", "target": "med_pa013", "label": "Não", "style": "nc", "routing": "orthogonal" },
+                { "id": "e34", "source": "sup_entramp", "target": "sup_pa027", "style": "normal", "routing": "orthogonal" },
+                { "id": "e35", "source": "sup_etiq", "target": "sup_pa027", "style": "doc", "routing": "straight" },
+                { "id": "e36", "source": "med_pa021", "target": "med_pa012", "style": "audit", "routing": "orthogonal" },
+                { "id": "e37", "source": "med_pa012", "target": "med_pa013", "style": "audit", "routing": "orthogonal" },
+                { "id": "e38", "source": "med_entranc", "target": "med_pa013", "style": "normal", "routing": "orthogonal" },
+                { "id": "e39", "source": "med_pa012", "target": "dir_pa020", "style": "audit", "routing": "orthogonal" },
+                { "id": "e40", "source": "dir_ata", "target": "dir_pa020", "style": "doc", "routing": "straight" },
+                { "id": "e41", "source": "dir_pa020", "target": "rh_pa016", "style": "audit", "routing": "orthogonal" },
+                { "id": "e42", "source": "rh_pa016", "target": "rh_pa022", "style": "audit", "routing": "orthogonal" },
+                { "id": "e43", "source": "rh_pa022", "target": "exp_baixou", "style": "audit", "routing": "orthogonal" },
+                { "id": "e44", "source": "fab_trefila", "target": "fab_produto", "label": "Cabos", "style": "normal", "routing": "orthogonal" },
+                { "id": "e45", "source": "fab_trefila", "target": "fab_tranca", "style": "normal", "routing": "orthogonal" },
+                { "id": "e46", "source": "fab_tranca", "target": "fab_extrusora", "style": "normal", "routing": "orthogonal" },
+                { "id": "e47", "source": "fab_extrusora", "target": "fab_repase", "style": "normal", "routing": "orthogonal" },
+                { "id": "e48", "source": "fab_repase", "target": "fab_testes", "style": "normal", "routing": "orthogonal" },
+                { "id": "e49", "source": "fab_produto", "target": "fab_terceirizada", "label": "Não", "style": "normal", "routing": "orthogonal" },
+                { "id": "e50", "source": "fab_produto", "target": "fab_montagem", "label": "Conectores", "style": "normal", "routing": "orthogonal" },
+                { "id": "e51", "source": "fab_montagem", "target": "fab_testes", "style": "normal", "routing": "orthogonal" },
+                { "id": "e52", "source": "fab_terceirizada", "target": "fab_enviaforn", "label": "Sim", "style": "normal", "routing": "orthogonal" },
+                { "id": "e53", "source": "fab_enviaforn", "target": "fab_retorna", "style": "normal", "routing": "orthogonal" },
+                { "id": "e54", "source": "fab_retorna", "target": "fab_pa007", "style": "normal", "routing": "orthogonal" },
+                { "id": "e55", "source": "fab_pa007", "target": "fab_matok", "style": "normal", "routing": "orthogonal" },
+                { "id": "e56", "source": "fab_matok", "target": "fab_testes", "label": "Sim", "style": "normal", "routing": "orthogonal" },
+                { "id": "e57", "source": "fab_matok", "target": "med_pa013", "label": "Não", "style": "nc", "routing": "orthogonal" },
+                { "id": "e58", "source": "fab_testes", "target": "fab_prodok", "style": "normal", "routing": "orthogonal" },
+                { "id": "e59", "source": "fab_prodok", "target": "exp_pa027", "label": "Sim", "style": "normal", "routing": "orthogonal" },
+                { "id": "e60", "source": "fab_prodok", "target": "med_pa013", "label": "Não", "style": "nc", "routing": "orthogonal" },
+                { "id": "e61", "source": "fab_trefila", "target": "fab_pa035", "style": "audit", "routing": "orthogonal" },
+                { "id": "e62", "source": "fab_tranca", "target": "fab_pa035", "style": "audit", "routing": "orthogonal" },
+                { "id": "e63", "source": "fab_extrusora", "target": "fab_pa035", "style": "audit", "routing": "orthogonal" },
+                { "id": "e64", "source": "fab_pa035", "target": "fab_montagem", "style": "audit", "routing": "orthogonal" },
+                { "id": "e65", "source": "exp_pa034", "target": "exp_envia", "style": "normal", "routing": "orthogonal" },
+                { "id": "e66", "source": "exp_envia", "target": "exp_baixou", "style": "normal", "routing": "orthogonal" },
+                { "id": "e67", "source": "exp_baixou", "target": "pcp_pa017", "label": "Não", "style": "nc", "routing": "orthogonal" }
+            ]
+        };
 
         const defaultData = {
             organization: {
@@ -1532,13 +1519,26 @@
         let appData = loadData();
         if (!appData.sagProcesses) appData.sagProcesses = JSON.parse(JSON.stringify(defaultData.sagProcesses));
         if (!appData.sgqIndicators) appData.sgqIndicators = JSON.parse(JSON.stringify(defaultData.sgqIndicators));
+        if (!appData.flowchart) appData.flowchart = JSON.parse(JSON.stringify(sgqFlowchartData));
 
         let activeAnalysisId = localStorage.getItem(ACTIVE_ID_KEY) || 'ANL-DEFAULT';
         let selectedSagProcessId = 'ALL';
+        let isFlowchartEditMode = false;
+        let draggingNodeState = null;
         let swotChartInstance = null;
         let riskChartInstance = null;
         let kpiHistoryChartInstance = null;
         let deferredPrompt = null;
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         // =========================================================================
         // 1B. PERSISTENCE, HISTORY & PWA INSTALL HANDLERS
@@ -1546,11 +1546,16 @@
         function loadData() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return JSON.parse(JSON.stringify(defaultData));
+                if (!raw) {
+                    const fresh = JSON.parse(JSON.stringify(defaultData));
+                    fresh.flowchart = JSON.parse(JSON.stringify(sgqFlowchartData));
+                    return fresh;
+                }
                 const parsed = JSON.parse(raw);
                 return {
                     ...JSON.parse(JSON.stringify(defaultData)),
                     ...parsed,
+                    flowchart: parsed.flowchart || JSON.parse(JSON.stringify(sgqFlowchartData)),
                     organization: {
                         ...JSON.parse(JSON.stringify(defaultData.organization)),
                         ...(parsed.organization || {})
@@ -1566,7 +1571,9 @@
                 };
             } catch (err) {
                 console.error("Erro ao carregar dados locais:", err);
-                return JSON.parse(JSON.stringify(defaultData));
+                const fallback = JSON.parse(JSON.stringify(defaultData));
+                fallback.flowchart = JSON.parse(JSON.stringify(sgqFlowchartData));
+                return fallback;
             }
         }
 
@@ -1686,16 +1693,669 @@
         }
 
         // =========================================================================
-        // 2. NAVIGATION, UI HELPERS & CLAUSE RENDERERS
+        // 2B. SVG FLOWCHART ENGINE & INTERACTIVE EDITOR (4.4.1)
         // =========================================================================
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+        function getFlowchartModel() {
+            if (!appData.flowchart || !Array.isArray(appData.flowchart.nodes) || !Array.isArray(appData.flowchart.edges)) {
+                appData.flowchart = JSON.parse(JSON.stringify(sgqFlowchartData));
+            }
+            if (!appData.flowchart.zoneToSagMap) {
+                appData.flowchart.zoneToSagMap = JSON.parse(JSON.stringify(sgqFlowchartData.zoneToSagMap));
+            }
+            return appData.flowchart;
+        }
+
+        function toggleFlowchartEditMode() {
+            isFlowchartEditMode = !isFlowchartEditMode;
+            const btn = document.getElementById('btnToggleFlowEdit');
+            const toolbar = document.getElementById('sagFlowEditorToolbar');
+            const board = document.getElementById('sagFlowchartBoard');
+            const hint = document.getElementById('sagFlowchartHint');
+
+            if (isFlowchartEditMode) {
+                btn.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 shadow-xs";
+                btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i><span>Concluir Edição</span>`;
+                toolbar?.classList.remove('hidden');
+                board?.classList.add('sag-edit-mode', 'ring-2', 'ring-amber-400');
+                if (hint) hint.innerHTML = `<span class="text-amber-800 font-semibold">Modo Edição Ativo:</span> Arraste os nós no diagrama ou clique em qualquer elemento/conexão para editar.`;
+            } else {
+                btn.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100";
+                btn.innerHTML = `<i data-lucide="edit-3" class="w-3.5 h-3.5"></i><span>Editar Fluxograma</span>`;
+                toolbar?.classList.add('hidden');
+                board?.classList.remove('sag-edit-mode', 'ring-2', 'ring-amber-400');
+                if (hint) hint.innerHTML = `Clique em qualquer área/zona do fluxograma para filtrar ou ative o <strong>Modo Edição</strong> para arrastar, editar, criar ou remover elementos e conexões.`;
+            }
+            renderSagFlowchartSvg();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function resetFlowchartToDefault() {
+            appData.flowchart = JSON.parse(JSON.stringify(sgqFlowchartData));
+            saveData(true);
+            showToast("Fluxograma restaurado para o layout padrão!", "info");
+        }
+
+        function startFlowNodeDrag(event, nodeId) {
+            if (!isFlowchartEditMode) return;
+            if (event.button !== undefined && event.button !== 0) return;
+            event.stopPropagation();
+
+            const flow = getFlowchartModel();
+            const node = flow.nodes.find(n => n.id === nodeId);
+            const svg = document.getElementById('sagFlowSvgCanvas');
+            if (!node || !svg) return;
+
+            const rect = svg.getBoundingClientRect();
+            const scaleX = 1480 / rect.width;
+            const scaleY = 1345 / rect.height;
+
+            draggingNodeState = {
+                nodeId,
+                startClientX: event.clientX,
+                startClientY: event.clientY,
+                origX: node.x,
+                origY: node.y,
+                scaleX,
+                scaleY,
+                moved: false
+            };
+        }
+
+        window.addEventListener('mousemove', (event) => {
+            if (!draggingNodeState) return;
+            const dx = (event.clientX - draggingNodeState.startClientX) * draggingNodeState.scaleX;
+            const dy = (event.clientY - draggingNodeState.startClientY) * draggingNodeState.scaleY;
+            if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+                draggingNodeState.moved = true;
+            }
+            if (!draggingNodeState.moved) return;
+
+            const flow = getFlowchartModel();
+            const node = flow.nodes.find(n => n.id === draggingNodeState.nodeId);
+            if (!node) return;
+
+            node.x = Math.max(0, Math.min(1480 - node.w, Math.round((draggingNodeState.origX + dx) / 5) * 5));
+            node.y = Math.max(0, Math.min(1345 - node.h, Math.round((draggingNodeState.origY + dy) / 5) * 5));
+            renderSagFlowchartSvg();
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!draggingNodeState) return;
+            const state = draggingNodeState;
+            draggingNodeState = null;
+
+            if (state.moved) {
+                saveData(true);
+            } else if (isFlowchartEditMode) {
+                openFlowNodeModal(state.nodeId);
+            }
+        });
+
+        function handleZoneClick(event, zoneId, sagId) {
+            if (isFlowchartEditMode) {
+                event.stopPropagation();
+                openFlowNodeModal(zoneId);
+            } else {
+                selectSagNode(sagId);
+            }
+        }
+
+        function handleEdgeClick(event, edgeId) {
+            if (!isFlowchartEditMode) return;
+            event.stopPropagation();
+            openFlowEdgeModal(edgeId);
+        }
+
+        function renderSvgMultilineText(text, cx, cy, fontSize, fill, fontWeight = "700", extraAttrs = "") {
+            const lines = String(text || '').split('\n');
+            const lineHeight = fontSize * 1.18;
+            const startY = cy - ((lines.length - 1) * lineHeight) / 2;
+            return `<text x="${cx}" y="${startY}" fill="${fill}" font-size="${fontSize}" font-weight="${fontWeight}" text-anchor="middle" dominant-baseline="central" font-family="Inter, sans-serif" ${extraAttrs}>` +
+                lines.map((line, idx) => `<tspan x="${cx}" dy="${idx === 0 ? 0 : lineHeight}">${escapeHtml(line)}</tspan>`).join('') +
+                `</text>`;
+        }
+
+        function getBestAnchorPair(src, tgt) {
+            const scx = src.x + src.w / 2, scy = src.y + src.h / 2;
+            const tcx = tgt.x + tgt.w / 2, tcy = tgt.y + tgt.h / 2;
+            const dx = tcx - scx;
+            const dy = tcy - scy;
+
+            let p1, p2, dir1, dir2;
+            if (Math.abs(dx) >= Math.abs(dy)) {
+                if (dx >= 0) {
+                    p1 = { x: src.x + src.w, y: scy }; dir1 = 'R';
+                    p2 = { x: tgt.x, y: tcy }; dir2 = 'L';
+                } else {
+                    p1 = { x: src.x, y: scy }; dir1 = 'L';
+                    p2 = { x: tgt.x + tgt.w, y: tcy }; dir2 = 'R';
+                }
+            } else {
+                if (dy >= 0) {
+                    p1 = { x: scx, y: src.y + src.h }; dir1 = 'B';
+                    p2 = { x: tcx, y: tgt.y }; dir2 = 'T';
+                } else {
+                    p1 = { x: scx, y: src.y }; dir1 = 'T';
+                    p2 = { x: tcx, y: tgt.y + tgt.h }; dir2 = 'B';
+                }
+            }
+            return { p1, p2, dir1, dir2 };
+        }
+
+        function computeEdgePolyline(src, tgt, routing) {
+            const { p1, p2, dir1, dir2 } = getBestAnchorPair(src, tgt);
+            if (routing === 'straight') {
+                return [p1, p2];
+            }
+            const pts = [p1];
+            if ((dir1 === 'R' && dir2 === 'L') || (dir1 === 'L' && dir2 === 'R')) {
+                const midX = (p1.x + p2.x) / 2;
+                pts.push({ x: midX, y: p1.y });
+                pts.push({ x: midX, y: p2.y });
+            } else if ((dir1 === 'B' && dir2 === 'T') || (dir1 === 'T' && dir2 === 'B')) {
+                const midY = (p1.y + p2.y) / 2;
+                pts.push({ x: p1.x, y: midY });
+                pts.push({ x: p2.x, y: midY });
+            } else {
+                pts.push({ x: p2.x, y: p1.y });
+            }
+            pts.push(p2);
+            return pts;
+        }
+
+        function renderSagFlowchartSvg() {
+            const container = document.getElementById('sagFlowchartBoard');
+            if (!container) return;
+
+            const flow = getFlowchartModel();
+            const nodesMap = {};
+            flow.nodes.forEach(n => { nodesMap[n.id] = n; });
+
+            const zones = flow.nodes.filter(n => n.type === 'zone');
+            const regularNodes = flow.nodes.filter(n => n.type !== 'zone');
+
+            // 1. Render Zones (Background Containers)
+            const zonesSvg = zones.map(z => {
+                const sagId = (flow.zoneToSagMap && flow.zoneToSagMap[z.id]) || '';
+                const isSelected = selectedSagProcessId !== 'ALL' && selectedSagProcessId === sagId;
+
+                let titleEl = '';
+                if (z.verticalTitle) {
+                    const tx = z.x + 15;
+                    const ty = z.y + z.h / 2;
+                    titleEl = `<text x="${tx}" y="${ty}" fill="#1e3a8a" font-size="13.5" font-weight="800" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 ${tx} ${ty})" font-family="Inter, sans-serif">${escapeHtml(z.label)}</text>`;
+                } else if (z.titleAlign === 'right') {
+                    titleEl = `<text x="${z.x + z.w - 14}" y="${z.y + 20}" fill="#1e3a8a" font-size="15" font-weight="800" text-anchor="end" font-family="Inter, sans-serif">${escapeHtml(z.label)}</text>`;
+                } else if (z.titleAlign === 'bottom') {
+                    titleEl = `<text x="${z.x + z.w - 14}" y="${z.y + z.h - 12}" fill="#1e3a8a" font-size="15" font-weight="800" text-anchor="end" font-family="Inter, sans-serif">${escapeHtml(z.label)}</text>`;
+                } else if (z.titleAlign === 'bottom-left') {
+                    titleEl = `<text x="${z.x + 14}" y="${z.y + z.h - 12}" fill="#1e3a8a" font-size="15" font-weight="800" text-anchor="start" font-family="Inter, sans-serif">${escapeHtml(z.label)}</text>`;
+                } else if (z.titleAlign === 'bottom-right') {
+                    titleEl = `<text x="${z.x + z.w - 14}" y="${z.y + z.h - 12}" fill="#1e3a8a" font-size="15" font-weight="800" text-anchor="end" font-family="Inter, sans-serif">${escapeHtml(z.label)}</text>`;
+                } else {
+                    titleEl = `<text x="${z.x + 14}" y="${z.y + 20}" fill="#1e3a8a" font-size="15" font-weight="800" text-anchor="start" font-family="Inter, sans-serif">${escapeHtml(z.label)}</text>`;
+                }
+
+                let indEl = '';
+                if (z.indicator) {
+                    if (z.verticalIndicator) {
+                        const ix = z.x + z.w - 14;
+                        const iy = z.y + z.h / 2 - 20;
+                        indEl = `<text x="${ix}" y="${iy}" fill="#1d4ed8" font-size="11.5" font-weight="700" font-style="italic" text-anchor="middle" transform="rotate(-90 ${ix} ${iy})" font-family="Inter, sans-serif">${escapeHtml(z.indicator)}</text>`;
+                    } else if (z.titleAlign === 'right') {
+                        indEl = `<text x="${z.x + 14}" y="${z.y + 19}" fill="#1d4ed8" font-size="11.5" font-weight="700" font-style="italic" text-anchor="start" font-family="Inter, sans-serif">${escapeHtml(z.indicator)}</text>`;
+                    } else {
+                        indEl = `<text x="${z.x + z.w - 14}" y="${z.y + 19}" fill="#1d4ed8" font-size="11.5" font-weight="700" font-style="italic" text-anchor="end" font-family="Inter, sans-serif">${escapeHtml(z.indicator)}</text>`;
+                    }
+                }
+
+                return `
+                    <g onclick="handleZoneClick(event, '${z.id}', '${sagId}')" class="sag-zone-group ${isSelected ? 'sag-zone-active' : ''}">
+                        <title>${isFlowchartEditMode ? 'Clique para editar esta zona' : 'Clique para filtrar o processo: ' + escapeHtml(z.label)}</title>
+                        <rect class="zone-rect" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+                        ${titleEl}
+                        ${indEl}
+                    </g>
+                `;
+            }).join('');
+
+            // 2. Render Edges (Connections)
+            const edgesSvg = flow.edges.map(edge => {
+                const src = nodesMap[edge.source];
+                const tgt = nodesMap[edge.target];
+                if (!src || !tgt) return '';
+
+                const pts = computeEdgePolyline(src, tgt, edge.routing);
+                const pointsAttr = pts.map(p => `${Math.round(p.x)},${Math.round(p.y)}`).join(' ');
+
+                let stroke = '#2563eb';
+                let dash = '';
+                let marker = 'url(#arrow-normal)';
+
+                if (edge.style === 'nc') {
+                    stroke = '#e11d48';
+                    marker = 'url(#arrow-nc)';
+                } else if (edge.style === 'audit') {
+                    stroke = '#059669';
+                    dash = '5,4';
+                    marker = 'url(#arrow-audit)';
+                } else if (edge.style === 'doc') {
+                    stroke = '#64748b';
+                    dash = '3,3';
+                    marker = '';
+                }
+
+                let labelSvg = '';
+                if (edge.label) {
+                    const midIdx = Math.floor(pts.length / 2);
+                    const pA = pts[Math.max(0, midIdx - 1)];
+                    const pB = pts[midIdx];
+                    const lx = (pA.x + pB.x) / 2;
+                    const ly = (pA.y + pB.y) / 2;
+                    const badgeBg = edge.label === 'Não' ? '#ffe4e6' : '#dbeafe';
+                    const badgeBorder = edge.label === 'Não' ? '#f43f5e' : '#3b82f6';
+                    const textFill = edge.label === 'Não' ? '#be123c' : '#1d4ed8';
+                    const bw = edge.label.length * 6.5 + 10;
+
+                    labelSvg = `
+                        <g>
+                            <rect x="${lx - bw / 2}" y="${ly - 9}" width="${bw}" height="17" rx="4" fill="${badgeBg}" stroke="${badgeBorder}" stroke-width="1" />
+                            <text x="${lx}" y="${ly}" fill="${textFill}" font-size="9.5" font-weight="800" text-anchor="middle" dominant-baseline="central" font-family="Inter, sans-serif">${escapeHtml(edge.label)}</text>
+                        </g>
+                    `;
+                }
+
+                const hitArea = isFlowchartEditMode
+                    ? `<polyline points="${pointsAttr}" fill="none" stroke="transparent" stroke-width="14" style="cursor:pointer;" />`
+                    : '';
+
+                return `
+                    <g onclick="handleEdgeClick(event, '${edge.id}')" class="${isFlowchartEditMode ? 'sag-edge-hover' : ''}">
+                        ${hitArea}
+                        <polyline points="${pointsAttr}" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"` : ''} ${marker ? `marker-end="${marker}"` : ''} />
+                        ${labelSvg}
+                    </g>
+                `;
+            }).join('');
+
+            // 3. Render Nodes
+            const nodesSvg = regularNodes.map(n => {
+                const cx = n.x + n.w / 2;
+                const cy = n.y + n.h / 2;
+                const dragAttrs = `onmousedown="startFlowNodeDrag(event, '${n.id}')" class="sag-node-item"`;
+
+                if (n.type === 'procedure') {
+                    return `
+                        <g ${dragAttrs}>
+                            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6" fill="#84cc16" stroke="#3f6212" stroke-width="1.8" />
+                            <line x1="${n.x + 8}" y1="${n.y}" x2="${n.x + 8}" y2="${n.y + n.h}" stroke="#3f6212" stroke-width="1.8" />
+                            <line x1="${n.x + n.w - 8}" y1="${n.y}" x2="${n.x + n.w - 8}" y2="${n.y + n.h}" stroke="#3f6212" stroke-width="1.8" />
+                            ${renderSvgMultilineText(n.label, cx, cy, 10, '#0f172a', '700')}
+                        </g>
+                    `;
+                }
+
+                if (n.type === 'record') {
+                    const waveY = n.y + n.h - 5;
+                    const pathD = `M ${n.x} ${n.y} H ${n.x + n.w} V ${waveY} Q ${n.x + n.w * 0.75} ${n.y + n.h - 11}, ${cx} ${waveY} T ${n.x} ${waveY} Z`;
+                    return `
+                        <g ${dragAttrs}>
+                            <path d="${pathD}" fill="#1e1b4b" stroke="#0f172a" stroke-width="1.5" />
+                            ${renderSvgMultilineText(n.label, cx, cy - 2, 10, '#ffffff', '700')}
+                        </g>
+                    `;
+                }
+
+                if (n.type === 'decision') {
+                    const polyPts = `${cx},${n.y} ${n.x + n.w},${cy} ${cx},${n.y + n.h} ${n.x},${cy}`;
+                    return `
+                        <g ${dragAttrs}>
+                            <polygon points="${polyPts}" fill="#ffffff" stroke="#334155" stroke-width="2" />
+                            ${renderSvgMultilineText(n.label, cx, cy, 10, '#0f172a', '800')}
+                        </g>
+                    `;
+                }
+
+                if (n.type === 'external') {
+                    return `
+                        <g ${dragAttrs}>
+                            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12" fill="#fcd34d" stroke="#b45309" stroke-width="2" />
+                            ${renderSvgMultilineText(n.label, cx, cy, 11, '#0f172a', '800')}
+                        </g>
+                    `;
+                }
+
+                if (n.type === 'pill') {
+                    return `
+                        <g ${dragAttrs}>
+                            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.h / 2}" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" />
+                            ${renderSvgMultilineText(n.label, cx, cy, 10.5, '#0f172a', '800')}
+                        </g>
+                    `;
+                }
+
+                if (n.type === 'inspection') {
+                    return `
+                        <g ${dragAttrs}>
+                            <circle cx="${cx}" cy="${cy}" r="${Math.min(n.w, n.h) / 2}" fill="#38bdf8" stroke="#0369a1" stroke-width="2" />
+                            ${renderSvgMultilineText(n.label, cx, cy, 10, '#0f172a', '800')}
+                        </g>
+                    `;
+                }
+
+                if (n.type === 'triangle-down') {
+                    const pts = `${n.x},${n.y} ${n.x + n.w},${n.y} ${cx},${n.y + n.h}`;
+                    return `
+                        <g ${dragAttrs}>
+                            <polygon points="${pts}" fill="#f59e0b" stroke="#92400e" stroke-width="1.8" />
+                            ${renderSvgMultilineText(n.label, cx, n.y + n.h * 0.36, 9, '#0f172a', '800')}
+                        </g>
+                    `;
+                }
+
+                if (n.type === 'triangle-up') {
+                    const pts = `${cx},${n.y} ${n.x + n.w},${n.y + n.h} ${n.x},${n.y + n.h}`;
+                    return `
+                        <g ${dragAttrs}>
+                            <polygon points="${pts}" fill="#f59e0b" stroke="#92400e" stroke-width="1.8" />
+                            ${renderSvgMultilineText(n.label, cx, n.y + n.h * 0.64, 9.5, '#0f172a', '800')}
+                        </g>
+                    `;
+                }
+
+                if (n.type === 'transport') {
+                    let arrowPts = '';
+                    if (n.dir === 'down') {
+                        const headY = n.y + n.h - 22;
+                        arrowPts = `${n.x + 8},${n.y} ${n.x + n.w - 8},${n.y} ${n.x + n.w - 8},${headY} ${n.x + n.w},${headY} ${cx},${n.y + n.h} ${n.x},${headY} ${n.x + 8},${headY}`;
+                    } else if (n.dir === 'up') {
+                        const headY = n.y + 22;
+                        arrowPts = `${cx},${n.y} ${n.x + n.w},${headY} ${n.x + n.w - 8},${headY} ${n.x + n.w - 8},${n.y + n.h} ${n.x + 8},${n.y + n.h} ${n.x + 8},${headY} ${n.x},${headY}`;
+                    } else {
+                        const headX = n.x + 22;
+                        arrowPts = `${n.x},${cy} ${headX},${n.y} ${headX},${n.y + 10} ${n.x + n.w},${n.y + 10} ${n.x + n.w},${n.y + n.h - 10} ${headX},${n.y + n.h - 10} ${headX},${n.y + n.h}`;
+                    }
+                    return `
+                        <g ${dragAttrs}>
+                            <polygon points="${arrowPts}" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8" />
+                            ${renderSvgMultilineText(n.label, cx, cy, 9.5, '#0c4a6e', '800')}
+                        </g>
+                    `;
+                }
+
+                return '';
+            }).join('');
+
+            container.innerHTML = `
+                <svg id="sagFlowSvgCanvas" viewBox="0 0 1480 1345" class="w-full h-auto block select-none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <marker id="arrow-normal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+                        </marker>
+                        <marker id="arrow-nc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
+                        </marker>
+                        <marker id="arrow-audit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                        </marker>
+                    </defs>
+                    ${zonesSvg}
+                    ${edgesSvg}
+                    ${nodesSvg}
+                </svg>
+            `;
+        }
+
+        function openFlowNodeModal(nodeId = null) {
+            const flow = getFlowchartModel();
+            const existing = nodeId ? flow.nodes.find(n => n.id === nodeId) : null;
+            const node = existing || {
+                type: 'procedure',
+                x: 650,
+                y: 380,
+                w: 135,
+                h: 45,
+                label: 'Novo\nProcedimento',
+                indicator: '',
+                titleAlign: 'left',
+                dir: 'down'
+            };
+
+            const typeOptions = [
+                { val: 'procedure', text: 'Procedimento (PA / PI / PT)' },
+                { val: 'record', text: 'Registro / Documento (FR / OP / Ata)' },
+                { val: 'decision', text: 'Decisão (Losango)' },
+                { val: 'external', text: 'Processo Externo / Cliente / Fornecedor' },
+                { val: 'inspection', text: 'Inspeção / Autocontrole (Círculo)' },
+                { val: 'pill', text: 'Entrada / Saída / Conector (Pílula)' },
+                { val: 'triangle-down', text: 'Entrada / Recebimento (Triângulo Invertido)' },
+                { val: 'triangle-up', text: 'Armazenagem / Estoque (Triângulo)' },
+                { val: 'transport', text: 'Seta de Transporte / Fluxo' },
+                { val: 'zone', text: 'Zona / Macroprocesso (Contêiner)' }
+            ];
+
+            openModal(existing ? `Editar Elemento (${existing.id})` : "Novo Elemento no Fluxograma", `
+                <form onsubmit="saveFlowNodeItem(event, '${existing ? existing.id : ''}')" class="space-y-3 text-sm">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Símbolo</label>
+                            <select id="fnType" onchange="toggleFlowNodeTypeFields()" class="w-full border border-slate-200 rounded-xl p-2.5">
+                                ${typeOptions.map(o => `<option value="${o.val}" ${node.type === o.val ? 'selected' : ''}>${o.text}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div id="fnDirWrapper" class="${node.type === 'transport' ? '' : 'hidden'}">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Direção da Seta</label>
+                            <select id="fnDir" class="w-full border border-slate-200 rounded-xl p-2.5">
+                                <option value="down" ${node.dir === 'down' ? 'selected' : ''}>Para Baixo</option>
+                                <option value="up" ${node.dir === 'up' ? 'selected' : ''}>Para Cima</option>
+                                <option value="left" ${node.dir === 'left' ? 'selected' : ''}>Para Esquerda</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rótulo / Texto (use Enter para quebrar linha)</label>
+                        <textarea id="fnLabel" rows="2" required class="w-full border border-slate-200 rounded-xl p-2.5">${escapeHtml(node.label)}</textarea>
+                    </div>
+
+                    <div id="fnZoneWrapper" class="${node.type === 'zone' ? '' : 'hidden'} space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Indicador da Zona (Opcional)</label>
+                            <input type="text" id="fnIndicator" value="${escapeHtml(node.indicator || '')}" placeholder="Ex.: Indicador - Satisfação do cliente" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Alinhamento do Título da Zona</label>
+                            <select id="fnTitleAlign" class="w-full border border-slate-200 rounded-xl p-2.5">
+                                <option value="left" ${node.titleAlign === 'left' ? 'selected' : ''}>Superior Esquerdo</option>
+                                <option value="right" ${node.titleAlign === 'right' ? 'selected' : ''}>Superior Direito</option>
+                                <option value="bottom" ${node.titleAlign === 'bottom' ? 'selected' : ''}>Inferior Direito</option>
+                                <option value="bottom-left" ${node.titleAlign === 'bottom-left' ? 'selected' : ''}>Inferior Esquerdo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Posição X</label>
+                            <input type="number" id="fnX" value="${node.x}" min="0" max="1460" required class="w-full border border-slate-200 rounded-xl p-2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Posição Y</label>
+                            <input type="number" id="fnY" value="${node.y}" min="0" max="1330" required class="w-full border border-slate-200 rounded-xl p-2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Largura</label>
+                            <input type="number" id="fnW" value="${node.w}" min="25" max="1400" required class="w-full border border-slate-200 rounded-xl p-2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Altura</label>
+                            <input type="number" id="fnH" value="${node.h}" min="25" max="1300" required class="w-full border border-slate-200 rounded-xl p-2">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                        ${existing ? `
+                            <button type="button" onclick="deleteFlowNode('${existing.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200">
+                                Excluir Elemento
+                            </button>
+                        ` : '<span></span>'}
+                        <div class="flex gap-2">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700">Cancelar</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-semibold">Salvar</button>
+                        </div>
+                    </div>
+                </form>
+            `);
+        }
+
+        function toggleFlowNodeTypeFields() {
+            const type = document.getElementById('fnType')?.value;
+            document.getElementById('fnDirWrapper')?.classList.toggle('hidden', type !== 'transport');
+            document.getElementById('fnZoneWrapper')?.classList.toggle('hidden', type !== 'zone');
+        }
+
+        function saveFlowNodeItem(e, id) {
+            e.preventDefault();
+            const flow = getFlowchartModel();
+            const type = document.getElementById('fnType').value;
+            const payload = {
+                id: id || 'node_' + Date.now(),
+                type,
+                x: Number(document.getElementById('fnX').value),
+                y: Number(document.getElementById('fnY').value),
+                w: Number(document.getElementById('fnW').value),
+                h: Number(document.getElementById('fnH').value),
+                label: document.getElementById('fnLabel').value
+            };
+
+            if (type === 'transport') {
+                payload.dir = document.getElementById('fnDir').value;
+            }
+            if (type === 'zone') {
+                payload.indicator = document.getElementById('fnIndicator').value.trim();
+                payload.titleAlign = document.getElementById('fnTitleAlign').value;
+            }
+
+            if (id) {
+                const idx = flow.nodes.findIndex(n => n.id === id);
+                if (idx !== -1) {
+                    flow.nodes[idx] = { ...flow.nodes[idx], ...payload };
+                }
+            } else {
+                flow.nodes.push(payload);
+            }
+
+            closeModal();
+            saveData();
+        }
+
+        function deleteFlowNode(nodeId) {
+            const flow = getFlowchartModel();
+            flow.nodes = flow.nodes.filter(n => n.id !== nodeId);
+            flow.edges = flow.edges.filter(e => e.source !== nodeId && e.target !== nodeId);
+            closeModal();
+            saveData();
+            showToast("Elemento e conexões vinculadas removidos.", "info");
+        }
+
+        function openFlowEdgeModal(edgeId = null) {
+            const flow = getFlowchartModel();
+            const selectableNodes = flow.nodes.filter(n => n.type !== 'zone');
+            const existing = edgeId ? flow.edges.find(e => e.id === edgeId) : null;
+            const edge = existing || {
+                source: selectableNodes[0]?.id || '',
+                target: selectableNodes[1]?.id || '',
+                label: '',
+                style: 'normal',
+                routing: 'orthogonal'
+            };
+
+            const renderNodeOptions = (selectedId) => selectableNodes.map(n => {
+                const cleanLabel = String(n.label || n.id).replace(/\n/g, ' ');
+                return `<option value="${n.id}" ${n.id === selectedId ? 'selected' : ''}>${escapeHtml(cleanLabel)} (${n.id})</option>`;
+            }).join('');
+
+            openModal(existing ? `Editar Conexão (${existing.id})` : "Nova Conexão no Fluxograma", `
+                <form onsubmit="saveFlowEdgeItem(event, '${existing ? existing.id : ''}')" class="space-y-3 text-sm">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Elemento de Origem</label>
+                        <select id="feSource" required class="w-full border border-slate-200 rounded-xl p-2.5">
+                            ${renderNodeOptions(edge.source)}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Elemento de Destino</label>
+                        <select id="feTarget" required class="w-full border border-slate-200 rounded-xl p-2.5">
+                            ${renderNodeOptions(edge.target)}
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Estilo da Linha</label>
+                            <select id="feStyle" class="w-full border border-slate-200 rounded-xl p-2.5">
+                                <option value="normal" ${edge.style === 'normal' ? 'selected' : ''}>Fluxo Normal (Azul)</option>
+                                <option value="nc" ${edge.style === 'nc' ? 'selected' : ''}>NC / Compras (Vermelho)</option>
+                                <option value="audit" ${edge.style === 'audit' ? 'selected' : ''}>Auditoria / Crítica (Verde)</option>
+                                <option value="doc" ${edge.style === 'doc' ? 'selected' : ''}>Documento (Cinza)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Roteamento</label>
+                            <select id="feRouting" class="w-full border border-slate-200 rounded-xl p-2.5">
+                                <option value="orthogonal" ${edge.routing === 'orthogonal' ? 'selected' : ''}>Ortogonal (90°)</option>
+                                <option value="straight" ${edge.routing === 'straight' ? 'selected' : ''}>Linha Direta</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Rótulo (Sim/Não)</label>
+                            <input type="text" id="feLabel" value="${escapeHtml(edge.label || '')}" placeholder="Ex.: Sim" class="w-full border border-slate-200 rounded-xl p-2.5">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                        ${existing ? `
+                            <button type="button" onclick="deleteFlowEdge('${existing.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200">
+                                Excluir Conexão
+                            </button>
+                        ` : '<span></span>'}
+                        <div class="flex gap-2">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700">Cancelar</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">Salvar</button>
+                        </div>
+                    </div>
+                </form>
+            `);
+        }
+
+        function saveFlowEdgeItem(e, id) {
+            e.preventDefault();
+            const flow = getFlowchartModel();
+            const payload = {
+                id: id || 'edge_' + Date.now(),
+                source: document.getElementById('feSource').value,
+                target: document.getElementById('feTarget').value,
+                style: document.getElementById('feStyle').value,
+                routing: document.getElementById('feRouting').value,
+                label: document.getElementById('feLabel').value.trim()
+            };
+
+            if (id) {
+                const idx = flow.edges.findIndex(ed => ed.id === id);
+                if (idx !== -1) flow.edges[idx] = payload;
+            } else {
+                flow.edges.push(payload);
+            }
+
+            closeModal();
+            saveData();
+        }
+
+        function deleteFlowEdge(edgeId) {
+            const flow = getFlowchartModel();
+            flow.edges = flow.edges.filter(e => e.id !== edgeId);
+            closeModal();
+            saveData();
+            showToast("Conexão removida.", "info");
         }
 
         function switchTab(tabId) {
@@ -1762,6 +2422,7 @@
             renderContext();
             renderStakeholders();
             renderScopeAndProcesses();
+            renderSagFlowchartSvg();
             renderSagProcesses();
             renderLeadershipAndRoles();
             renderRisks();
@@ -2019,13 +2680,7 @@
 
         function selectSagNode(nodeId) {
             selectedSagProcessId = nodeId;
-            document.querySelectorAll('.sag-node').forEach(el => {
-                el.classList.remove('ring-4', 'ring-cyan-500');
-            });
-            if (nodeId !== 'ALL') {
-                const target = document.getElementById(`node-${nodeId}`);
-                if (target) target.classList.add('ring-4', 'ring-cyan-500');
-            }
+            renderSagFlowchartSvg();
             renderSagProcesses();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
@@ -2385,7 +3040,7 @@
         }
 
         // =========================================================================
-        // 3. PRINT ENTIRE ANALYSIS IN A SINGLE DOCUMENT (AUDITOR READY - PAGE BY ITEM)
+        // 3. PRINT ENTIRE ANALYSIS IN A SINGLE DOCUMENT
         // =========================================================================
         function buildSwotChartDataUrl() {
             const counts = ['Força', 'Fraqueza', 'Oportunidade', 'Ameaça'].map(q =>
@@ -2546,7 +3201,6 @@
             const todayStr = new Date().toLocaleDateString('pt-BR');
             const swotChartImg = buildSwotChartDataUrl();
 
-            // Clone flowchart without duplicate DOM IDs so print styles apply cleanly
             const origBoard = document.getElementById('sagFlowchartBoard');
             let flowchartBoardHtml = '';
             if (origBoard) {
@@ -2597,8 +3251,6 @@
 
             container.innerHTML = `
                 <div style="font-family: 'Inter', sans-serif; color: #0f172a; line-height: 1.38;">
-
-                    <!-- PÁGINA 1: CAPA EXECUTIVA + REQUISITO 4.1 (CONTEXTO & GRÁFICO SWOT) -->
                     <div class="print-page">
                         <div style="border: 1.5px solid #0f172a; border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; background: #f8fafc;">
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
@@ -2631,7 +3283,6 @@
                         ${swotGroups}
                     </div>
 
-                    <!-- PÁGINA 2: REQUISITO 4.2 (PARTES INTERESSADAS) -->
                     <div class="print-page">
                         ${printPageHeaderHtml(org, todayStr, "2. Necessidades e Expectativas de Partes Interessadas (Requisito 4.2)")}
                         <table class="print-table" style="width: 100%; border-collapse: collapse;">
@@ -2658,7 +3309,6 @@
                         </table>
                     </div>
 
-                    <!-- PÁGINA 3: REQUISITOS 4.3 E 4.4 (ESCOPO DO SGQ & MAPEAMENTO DE PROCESSOS) -->
                     <div class="print-page">
                         ${printPageHeaderHtml(org, todayStr, "3. Escopo do Sistema de Gestão da Qualidade e Processos (Requisitos 4.3 e 4.4)")}
                         <div class="print-section-block">
@@ -2706,11 +3356,10 @@
                         </div>
                     </div>
 
-                    <!-- PÁGINA 4: REQUISITO 4.4.1 (DIAGRAMA DE INTERAÇÃO SAG + DETALHAMENTO DOS PROCESSOS) -->
                     <div class="print-page">
-                        ${printPageHeaderHtml(org, todayStr, "4. SAG e seus Processos — Diagrama de Interações e Requisitos (Item 4.4.1 a–h)")}
+                        ${printPageHeaderHtml(org, todayStr, "4. SAG e seus Processos — Fluxograma de Interações e Requisitos (Item 4.4.1 a–h)")}
                         <div class="print-section-block">
-                            <h3 style="font-size: 11.5px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px;">4.1 Diagrama Esquemático de Sequência e Interação dos Processos (4.4.1 b)</h3>
+                            <h3 style="font-size: 11.5px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px;">4.1 Fluxograma de Sequência e Interação dos Processos (4.4.1 b)</h3>
                             <div class="print-flowchart-wrapper">
                                 ${flowchartBoardHtml}
                             </div>
@@ -2743,7 +3392,6 @@
                         </div>
                     </div>
 
-                    <!-- PÁGINA 5: REQUISITOS 5.1 A 5.3 (LIDERANÇA, POLÍTICA E PAPÉIS) -->
                     <div class="print-page">
                         ${printPageHeaderHtml(org, todayStr, "5. Liderança, Política da Qualidade e Papéis Organizacionais (Requisitos 5.1 a 5.3)")}
                         <div class="print-section-block">
@@ -2791,7 +3439,6 @@
                         </div>
                     </div>
 
-                    <!-- PÁGINA 6: REQUISITO 6.1 (RISCOS E OPORTUNIDADES) -->
                     <div class="print-page">
                         ${printPageHeaderHtml(org, todayStr, "6. Ações para Abordar Riscos e Oportunidades (Requisito 6.1)")}
                         <table class="print-table" style="width: 100%; border-collapse: collapse;">
@@ -2824,7 +3471,6 @@
                         </table>
                     </div>
 
-                    <!-- PÁGINA 7: REQUISITO 6.2 (OBJETIVOS DA QUALIDADE) -->
                     <div class="print-page">
                         ${printPageHeaderHtml(org, todayStr, "7. Objetivos da Qualidade e Planejamento para Alcançá-los (Requisito 6.2)")}
                         <table class="print-table" style="width: 100%; border-collapse: collapse;">
@@ -2853,7 +3499,6 @@
                         </table>
                     </div>
 
-                    <!-- PÁGINA 8: REQUISITO 6.3 (PLANEJAMENTO DE MUDANÇAS) -->
                     <div class="print-page">
                         ${printPageHeaderHtml(org, todayStr, "8. Planejamento de Mudanças no SGQ (Requisito 6.3)")}
                         <table class="print-table" style="width: 100%; border-collapse: collapse;">
@@ -2880,7 +3525,6 @@
                         </table>
                     </div>
 
-                    <!-- PÁGINA 9: INDICADORES DO SGQ (TABELA + GRÁFICOS DE EVOLUÇÃO DOS KPIs) -->
                     <div class="print-page">
                         ${printPageHeaderHtml(org, todayStr, "9. Indicadores de Desempenho do SGQ — Resultados e Gráficos (Itens 4.4.1 c / 6.2 / 9.1)")}
 
@@ -2926,7 +3570,6 @@
                             <div>__________________________________________<br>Aprovação Alta Direção</div>
                         </div>
                     </div>
-
                 </div>
             `;
 
@@ -3077,6 +3720,7 @@
 
             if (mode === 'template') {
                 appData = JSON.parse(JSON.stringify(defaultData));
+                appData.flowchart = JSON.parse(JSON.stringify(sgqFlowchartData));
                 appData.organization = orgInfo;
             } else {
                 appData = {
@@ -3091,7 +3735,8 @@
                     objectives: [],
                     changes: [],
                     sagProcesses: [],
-                    sgqIndicators: []
+                    sgqIndicators: [],
+                    flowchart: JSON.parse(JSON.stringify(sgqFlowchartData))
                 };
             }
 
@@ -3233,7 +3878,6 @@
             showToast("Dados restaurados para o modelo padrão 2026–2027.", "info");
         }
 
-        // --- ITEM MODALS ---
         function openContextModal(id = null) {
             const item = id ? appData.contextIssues.find(i => i.id === id) : { quadrant: 'Força', dimension: 'Mercado/Competitivo', description: '', impact: '', monitoring: '' };
             openModal(id ? "Editar Questão de Contexto (4.1)" : "Nova Questão de Contexto (4.1)", `
@@ -3478,18 +4122,12 @@
         }
 
         function openRoleModal(id = null) {
-            const item = id ? appData.roles.find(i => i.id === id) : { role: '', responsibilities: '', authorities: '', isoClause: '5.3' };
-            openModal(id ? "Editar Papel Organizacional (5.3)" : "Novo Papel Organizacional (5.3)", `
+            const item = id ? appData.roles.find(i => i.id === id) : { role: '', responsibilities: '', authorities: '', isoClause: '5.3 a) b)' };
+            openModal(id ? "Editar Papel / Responsabilidade (5.3)" : "Novo Papel / Responsabilidade (5.3)", `
                 <form onsubmit="saveRoleItem(event, '${id || ''}')" class="space-y-3 text-sm">
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Cargo / Papel</label>
-                            <input type="text" id="rolName" value="${escapeHtml(item.role)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Item ISO 9001</label>
-                            <input type="text" id="rolClause" value="${escapeHtml(item.isoClause)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
-                        </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Cargo / Papel Organizacional</label>
+                        <input type="text" id="rolName" value="${escapeHtml(item.role)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Responsabilidades no SGQ</label>
@@ -3498,6 +4136,10 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Autoridades Delegadas</label>
                         <textarea id="rolAuth" rows="2" required class="w-full border border-slate-200 rounded-xl p-2.5">${escapeHtml(item.authorities)}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Referência ISO 9001 (5.3)</label>
+                        <input type="text" id="rolIso" value="${escapeHtml(item.isoClause)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                     </div>
                     <div class="flex justify-end gap-2 pt-2">
                         <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700">Cancelar</button>
@@ -3512,9 +4154,9 @@
             const payload = {
                 id: id || 'ROL-' + Date.now(),
                 role: document.getElementById('rolName').value.trim(),
-                isoClause: document.getElementById('rolClause').value.trim(),
                 responsibilities: document.getElementById('rolResp').value.trim(),
-                authorities: document.getElementById('rolAuth').value.trim()
+                authorities: document.getElementById('rolAuth').value.trim(),
+                isoClause: document.getElementById('rolIso').value.trim()
             };
             if (id) {
                 const idx = appData.roles.findIndex(i => i.id === id);
@@ -3527,14 +4169,14 @@
         }
 
         function openRiskModal(id = null) {
-            const item = id ? appData.risks.find(i => i.id === id) : { type: 'Risco', origin: '4.1 Contexto', description: '', prob: 3, impact: 3, strategy: 'Mitigar', action: '', owner: '', deadline: '2026-12-31', effectiveness: 'Em andamento' };
+            const item = id ? appData.risks.find(i => i.id === id) : { type: 'Risco', origin: '4.1 Contexto', description: '', prob: 3, impact: 3, strategy: 'Mitigar', action: '', owner: '', deadline: '2026-12-31', effectiveness: 'Planejada' };
             openModal(id ? "Editar Risco / Oportunidade (6.1)" : "Novo Risco / Oportunidade (6.1)", `
                 <form onsubmit="saveRiskItem(event, '${id || ''}')" class="space-y-3 text-sm">
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo</label>
                             <select id="rskType" class="w-full border border-slate-200 rounded-xl p-2.5">
-                                <option value="Risco" ${item.type === 'Risco' ? 'selected' : ''}>Risco</option>
+                                <option value="Risco" ${item.type === 'Risco' ? 'selected' : ''}>Risco (Ameaça/Fraqueza)</option>
                                 <option value="Oportunidade" ${item.type === 'Oportunidade' ? 'selected' : ''}>Oportunidade</option>
                             </select>
                         </div>
@@ -3550,20 +4192,22 @@
                     <div class="grid grid-cols-3 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Probabilidade (1-5)</label>
-                            <input type="number" id="rskProb" min="1" max="5" value="${item.prob}" required class="w-full border border-slate-200 rounded-xl p-2.5">
+                            <input type="number" min="1" max="5" id="rskProb" value="${item.prob}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Impacto (1-5)</label>
-                            <input type="number" id="rskImp" min="1" max="5" value="${item.impact}" required class="w-full border border-slate-200 rounded-xl p-2.5">
+                            <input type="number" min="1" max="5" id="rskImp" value="${item.impact}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Estratégia</label>
-                            <input type="text" id="rskStrat" value="${escapeHtml(item.strategy)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
+                            <select id="rskStrat" class="w-full border border-slate-200 rounded-xl p-2.5">
+                                ${['Mitigar', 'Evitar', 'Compartilhar', 'Assumir', 'Explorar', 'Potencializar'].map(s => `<option value="${s}" ${item.strategy === s ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
                         </div>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Ação Planejada (6.1.2)</label>
-                        <textarea id="rskAction" rows="2" required class="w-full border border-slate-200 rounded-xl p-2.5">${escapeHtml(item.action)}</textarea>
+                        <textarea id="rskAct" rows="2" required class="w-full border border-slate-200 rounded-xl p-2.5">${escapeHtml(item.action)}</textarea>
                     </div>
                     <div class="grid grid-cols-3 gap-3">
                         <div>
@@ -3575,9 +4219,9 @@
                             <input type="date" id="rskDead" value="${escapeHtml(item.deadline)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Eficácia</label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Avaliação Eficácia</label>
                             <select id="rskEff" class="w-full border border-slate-200 rounded-xl p-2.5">
-                                ${['Planejada', 'Em andamento', 'Eficaz', 'Requer revisão'].map(v => `<option value="${v}" ${item.effectiveness === v ? 'selected' : ''}>${v}</option>`).join('')}
+                                ${['Planejada', 'Em andamento', 'Eficaz', 'Não eficaz - Replanejar'].map(ef => `<option value="${ef}" ${item.effectiveness === ef ? 'selected' : ''}>${ef}</option>`).join('')}
                             </select>
                         </div>
                     </div>
@@ -3598,8 +4242,8 @@
                 description: document.getElementById('rskDesc').value.trim(),
                 prob: Number(document.getElementById('rskProb').value),
                 impact: Number(document.getElementById('rskImp').value),
-                strategy: document.getElementById('rskStrat').value.trim(),
-                action: document.getElementById('rskAction').value.trim(),
+                strategy: document.getElementById('rskStrat').value,
+                action: document.getElementById('rskAct').value.trim(),
                 owner: document.getElementById('rskOwner').value.trim(),
                 deadline: document.getElementById('rskDead').value,
                 effectiveness: document.getElementById('rskEff').value
@@ -3619,7 +4263,7 @@
             openModal(id ? "Editar Objetivo da Qualidade (6.2)" : "Novo Objetivo da Qualidade (6.2)", `
                 <form onsubmit="saveObjectiveItem(event, '${id || ''}')" class="space-y-3 text-sm">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Objetivo da Qualidade</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Título do Objetivo da Qualidade</label>
                         <input type="text" id="objTitle" value="${escapeHtml(item.title)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                     </div>
                     <div>
@@ -3632,12 +4276,12 @@
                             <input type="text" id="objBase" value="${escapeHtml(item.baseline)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Meta</label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Meta (Target)</label>
                             <input type="text" id="objTarget" value="${escapeHtml(item.target)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Progresso (%)</label>
-                            <input type="number" id="objProg" min="0" max="100" value="${item.progress}" required class="w-full border border-slate-200 rounded-xl p-2.5">
+                            <input type="number" min="0" max="100" id="objProg" value="${item.progress}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                         </div>
                     </div>
                     <div>
@@ -3650,7 +4294,7 @@
                             <input type="text" id="objOwner" value="${escapeHtml(item.owner)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Prazo Conclusão</label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Prazo de Conclusão</label>
                             <input type="date" id="objDead" value="${escapeHtml(item.deadline)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                         </div>
                     </div>
@@ -3687,30 +4331,22 @@
 
         function openChangeModal(id = null) {
             const item = id ? appData.changes.find(i => i.id === id) : { title: '', purpose: '', consequences: '', integrity: '', resources: '', owner: '', status: 'Planejada' };
-            openModal(id ? "Editar Mudança Planejada (6.3)" : "Planejar Mudança no SGQ (6.3)", `
+            openModal(id ? "Editar Planejamento de Mudança (6.3)" : "Planejar Mudança no SGQ (6.3)", `
                 <form onsubmit="saveChangeItem(event, '${id || ''}')" class="space-y-3 text-sm">
-                    <div class="grid grid-cols-3 gap-3">
-                        <div class="col-span-2">
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Título da Mudança</label>
-                            <input type="text" id="chgTitle" value="${escapeHtml(item.title)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-                            <select id="chgStatus" class="w-full border border-slate-200 rounded-xl p-2.5">
-                                ${['Planejada', 'Em Execução', 'Concluída', 'Cancelada'].map(v => `<option value="${v}" ${item.status === v ? 'selected' : ''}>${v}</option>`).join('')}
-                            </select>
-                        </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Título / Escopo da Mudança</label>
+                        <input type="text" id="chgTitle" value="${escapeHtml(item.title)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">a) Propósito da Mudança</label>
-                        <input type="text" id="chgPurp" value="${escapeHtml(item.purpose)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
+                        <textarea id="chgPurp" rows="2" required class="w-full border border-slate-200 rounded-xl p-2.5">${escapeHtml(item.purpose)}</textarea>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">a) Consequências Potenciais</label>
-                        <input type="text" id="chgCons" value="${escapeHtml(item.consequences)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">a) Potenciais Consequências</label>
+                        <textarea id="chgCons" rows="2" required class="w-full border border-slate-200 rounded-xl p-2.5">${escapeHtml(item.consequences)}</textarea>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">b) Como Será Mantida a Integridade do SGQ</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">b) Garantia da Integridade do SGQ</label>
                         <input type="text" id="chgInt" value="${escapeHtml(item.integrity)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
@@ -3719,9 +4355,15 @@
                             <input type="text" id="chgRes" value="${escapeHtml(item.resources)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">d) Responsável</label>
-                            <input type="text" id="chgOwner" value="${escapeHtml(item.owner)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">d) Responsável & Autoridade</label>
+                            <input type="text" id="chgOwn" value="${escapeHtml(item.owner)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status da Mudança</label>
+                        <select id="chgStat" class="w-full border border-slate-200 rounded-xl p-2.5">
+                            ${['Planejada', 'Em Execução', 'Validada / Concluída', 'Cancelada'].map(st => `<option value="${st}" ${item.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
                     </div>
                     <div class="flex justify-end gap-2 pt-2">
                         <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700">Cancelar</button>
@@ -3736,12 +4378,12 @@
             const payload = {
                 id: id || 'CHG-' + Date.now(),
                 title: document.getElementById('chgTitle').value.trim(),
-                status: document.getElementById('chgStatus').value,
                 purpose: document.getElementById('chgPurp').value.trim(),
                 consequences: document.getElementById('chgCons').value.trim(),
                 integrity: document.getElementById('chgInt').value.trim(),
                 resources: document.getElementById('chgRes').value.trim(),
-                owner: document.getElementById('chgOwner').value.trim()
+                owner: document.getElementById('chgOwn').value.trim(),
+                status: document.getElementById('chgStat').value
             };
             if (id) {
                 const idx = appData.changes.findIndex(i => i.id === id);
@@ -3754,7 +4396,7 @@
         }
 
         function openKpiModal(id = null) {
-            const item = id ? (appData.sgqIndicators || []).find(i => i.id === id) : { name: '', process: 'Vendas', formula: '', target: 95, unit: '%', direction: 'higher', frequency: 'Mensal', owner: '', months: [90, 91, 92, 93, 94, 95] };
+            const item = id ? (appData.sgqIndicators || []).find(i => i.id === id) : { name: '', process: 'Vendas', formula: '', target: 95, unit: '%', direction: 'higher', frequency: 'Mensal', owner: '', months: [90, 92, 94, 95, 96, 97] };
             openModal(id ? "Editar Indicador do SGQ" : "Novo Indicador do SGQ", `
                 <form onsubmit="saveKpiItem(event, '${id || ''}')" class="space-y-3 text-sm">
                     <div class="grid grid-cols-2 gap-3">
@@ -3763,7 +4405,7 @@
                             <input type="text" id="kpiName" value="${escapeHtml(item.name)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Processo / Área</label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Processo Vinculado</label>
                             <input type="text" id="kpiProc" value="${escapeHtml(item.process)}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                         </div>
                     </div>
@@ -3783,8 +4425,8 @@
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Polaridade</label>
                             <select id="kpiDir" class="w-full border border-slate-200 rounded-xl p-2.5">
-                                <option value="higher" ${item.direction === 'higher' ? 'selected' : ''}>Maior é melhor (≥)</option>
-                                <option value="lower" ${item.direction === 'lower' ? 'selected' : ''}>Menor é melhor (≤)</option>
+                                <option value="higher" ${item.direction === 'higher' ? 'selected' : ''}>Maior ou igual (≥)</option>
+                                <option value="lower" ${item.direction === 'lower' ? 'selected' : ''}>Menor ou igual (≤)</option>
                             </select>
                         </div>
                     </div>
@@ -3799,7 +4441,7 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Série Mensal (6 valores separados por vírgula)</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Resultados Mensais (separados por vírgula)</label>
                         <input type="text" id="kpiMonths" value="${(item.months || []).join(', ')}" required class="w-full border border-slate-200 rounded-xl p-2.5">
                     </div>
                     <div class="flex justify-end gap-2 pt-2">
@@ -3813,7 +4455,7 @@
         function saveKpiItem(e, id) {
             e.preventDefault();
             if (!appData.sgqIndicators) appData.sgqIndicators = [];
-            const months = document.getElementById('kpiMonths').value
+            const monthsRaw = document.getElementById('kpiMonths').value
                 .split(',')
                 .map(v => parseFloat(v.trim()))
                 .filter(v => !isNaN(v));
@@ -3822,12 +4464,12 @@
                 name: document.getElementById('kpiName').value.trim(),
                 process: document.getElementById('kpiProc').value.trim(),
                 formula: document.getElementById('kpiForm').value.trim(),
-                target: parseFloat(document.getElementById('kpiTarget').value),
+                target: Number(document.getElementById('kpiTarget').value),
                 unit: document.getElementById('kpiUnit').value.trim(),
                 direction: document.getElementById('kpiDir').value,
                 frequency: document.getElementById('kpiFreq').value.trim(),
                 owner: document.getElementById('kpiOwner').value.trim(),
-                months: months.length ? months : [0]
+                months: monthsRaw.length ? monthsRaw : [0]
             };
             if (id) {
                 const idx = appData.sgqIndicators.findIndex(i => i.id === id);
@@ -3840,180 +4482,104 @@
         }
 
         // =========================================================================
-        // 7. EXCEL IMPORT & EXPORT ENGINE (SHEETJS)
+        // 7. EXCEL IMPORT / EXPORT (SHEETJS)
         // =========================================================================
         function exportToExcel() {
+            if (typeof XLSX === 'undefined') {
+                showToast("Biblioteca Excel indisponível offline.", "error");
+                return;
+            }
             try {
                 const wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([appData.organization]), "Organizacao");
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.contextIssues || []), "4.1_Contexto_SWOT");
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.stakeholders || []), "4.2_Partes_Interessadas");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.contextIssues || []), "4.1_Contexto");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.stakeholders || []), "4.2_Partes_Int");
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([appData.scope]), "4.3_Escopo");
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.processes || []), "4.4_Processos");
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.sagProcesses || []), "4.4.1_SAG_Processos");
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([appData.leadership]), "5.1_5.2_Lideranca");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.sagProcesses || []), "4.4.1_SAG");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([appData.leadership]), "5.1-5.2_Lideranca");
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.roles || []), "5.3_Papeis");
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.risks || []), "6.1_Riscos_Oportunidades");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.risks || []), "6.1_Riscos");
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.objectives || []), "6.2_Objetivos");
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.changes || []), "6.3_Mudancas");
-
-                const kpisForSheet = (appData.sgqIndicators || []).map(k => ({
+                const kpiRows = (appData.sgqIndicators || []).map(k => ({
                     ...k,
-                    months: Array.isArray(k.months) ? k.months.join(', ') : (k.months || '')
+                    months: (k.months || []).join(', ')
                 }));
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kpisForSheet), "KPI_Indicadores");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kpiRows), "KPIs_SGQ");
 
-                const safeName = (appData.organization.name || 'Analise_Contexto').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
-                XLSX.writeFile(wb, `${safeName}_ISO9001.xlsx`);
-                showToast("Arquivo Excel exportado com sucesso!", "success");
+                const safeCycle = (appData.organization?.cycle || '2026').replace(/[^a-zA-Z0-9_-]/g, '_');
+                XLSX.writeFile(wb, `Analise_Contexto_ISO9001_${safeCycle}.xlsx`);
+                showToast("Planilha Excel exportada com sucesso!", "success");
             } catch (err) {
-                console.error(err);
-                showToast("Erro ao exportar Excel.", "error");
+                console.error("Erro ao exportar Excel:", err);
+                showToast("Falha ao gerar arquivo Excel.", "error");
             }
-        }
-
-        function findSheetByKeywords(wb, keywords) {
-            const names = wb.SheetNames || [];
-            for (const kw of keywords) {
-                const exact = names.find(n => n.toLowerCase() === kw.toLowerCase());
-                if (exact) return wb.Sheets[exact];
-            }
-            for (const kw of keywords) {
-                const partial = names.find(n => n.toLowerCase().includes(kw.toLowerCase()));
-                if (partial) return wb.Sheets[partial];
-            }
-            return null;
         }
 
         function handleExcelImport(event) {
             const file = event.target.files?.[0];
             if (!file) return;
-
             if (typeof XLSX === 'undefined') {
-                showToast("Biblioteca de leitura Excel indisponível offline. Verifique sua conexão.", "error");
+                showToast("Biblioteca Excel não carregada.", "error");
                 return;
             }
-
             const reader = new FileReader();
             reader.onload = function (e) {
                 try {
                     const data = new Uint8Array(e.target.result);
                     const wb = XLSX.read(data, { type: 'array' });
 
-                    if (!wb.SheetNames || wb.SheetNames.length === 0) {
-                        throw new Error("Planilha vazia.");
-                    }
+                    const readSheet = (name) => wb.Sheets[name] ? XLSX.utils.sheet_to_json(wb.Sheets[name]) : null;
 
-                    syncCurrentAnalysisToHistory();
-                    activeAnalysisId = 'ANL-' + Date.now();
-                    let importedCount = 0;
+                    const orgSheet = readSheet("Organizacao");
+                    if (orgSheet && orgSheet[0]) appData.organization = { ...appData.organization, ...orgSheet[0] };
 
-                    const sheetOrg = findSheetByKeywords(wb, ["Organizacao", "Organização"]);
-                    if (sheetOrg) {
-                        const rows = XLSX.utils.sheet_to_json(sheetOrg, { defval: "" });
-                        if (rows[0]) {
-                            appData.organization = { ...appData.organization, ...rows[0] };
-                            importedCount++;
-                        }
-                    }
+                    const ctxSheet = readSheet("4.1_Contexto");
+                    if (ctxSheet) appData.contextIssues = ctxSheet;
 
-                    const sheetCtx = findSheetByKeywords(wb, ["4.1_Contexto_SWOT", "4.1", "Contexto", "SWOT"]);
-                    if (sheetCtx) {
-                        appData.contextIssues = XLSX.utils.sheet_to_json(sheetCtx, { defval: "" });
-                        importedCount++;
-                    }
+                    const stkSheet = readSheet("4.2_Partes_Int");
+                    if (stkSheet) appData.stakeholders = stkSheet;
 
-                    const sheetStk = findSheetByKeywords(wb, ["4.2_Partes_Interessadas", "4.2", "Partes"]);
-                    if (sheetStk) {
-                        appData.stakeholders = XLSX.utils.sheet_to_json(sheetStk, { defval: "" });
-                        importedCount++;
-                    }
+                    const scpSheet = readSheet("4.3_Escopo");
+                    if (scpSheet && scpSheet[0]) appData.scope = { ...appData.scope, ...scpSheet[0] };
 
-                    const sheetScope = findSheetByKeywords(wb, ["4.3_Escopo", "4.3", "Escopo"]);
-                    if (sheetScope) {
-                        const rows = XLSX.utils.sheet_to_json(sheetScope, { defval: "" });
-                        if (rows[0]) {
-                            appData.scope = { ...appData.scope, ...rows[0] };
-                            importedCount++;
-                        }
-                    }
+                    const prcSheet = readSheet("4.4_Processos");
+                    if (prcSheet) appData.processes = prcSheet;
 
-                    const sheetSag = findSheetByKeywords(wb, ["4.4.1_SAG_Processos", "4.4.1", "SAG"]);
-                    if (sheetSag) {
-                        appData.sagProcesses = XLSX.utils.sheet_to_json(sheetSag, { defval: "" });
-                        importedCount++;
-                    }
+                    const sagSheet = readSheet("4.4.1_SAG");
+                    if (sagSheet) appData.sagProcesses = sagSheet;
 
-                    const sheetPrc = findSheetByKeywords(wb, ["4.4_Processos", "4.4", "Processos"]);
-                    if (sheetPrc && sheetPrc !== sheetSag) {
-                        appData.processes = XLSX.utils.sheet_to_json(sheetPrc, { defval: "" });
-                        importedCount++;
-                    }
+                    const leadSheet = readSheet("5.1-5.2_Lideranca");
+                    if (leadSheet && leadSheet[0]) appData.leadership = { ...appData.leadership, ...leadSheet[0] };
 
-                    const sheetLead = findSheetByKeywords(wb, ["5.1_5.2_Lideranca", "5.1", "5.2", "Lideranca", "Politica"]);
-                    if (sheetLead) {
-                        const rows = XLSX.utils.sheet_to_json(sheetLead, { defval: "" });
-                        if (rows[0]) {
-                            appData.leadership = { ...appData.leadership, ...rows[0] };
-                            importedCount++;
-                        }
-                    }
+                    const rolSheet = readSheet("5.3_Papeis");
+                    if (rolSheet) appData.roles = rolSheet;
 
-                    const sheetRoles = findSheetByKeywords(wb, ["5.3_Papeis", "5.3", "Papeis"]);
-                    if (sheetRoles) {
-                        appData.roles = XLSX.utils.sheet_to_json(sheetRoles, { defval: "" });
-                        importedCount++;
-                    }
+                    const rskSheet = readSheet("6.1_Riscos");
+                    if (rskSheet) appData.risks = rskSheet;
 
-                    const sheetRisks = findSheetByKeywords(wb, ["6.1_Riscos_Oportunidades", "6.1", "Riscos"]);
-                    if (sheetRisks) {
-                        appData.risks = XLSX.utils.sheet_to_json(sheetRisks, { defval: "" }).map(r => ({
-                            ...r,
-                            prob: Number(r.prob) || 3,
-                            impact: Number(r.impact) || 3
-                        }));
-                        importedCount++;
-                    }
+                    const objSheet = readSheet("6.2_Objetivos");
+                    if (objSheet) appData.objectives = objSheet;
 
-                    const sheetObj = findSheetByKeywords(wb, ["6.2_Objetivos", "6.2", "Objetivos"]);
-                    if (sheetObj) {
-                        appData.objectives = XLSX.utils.sheet_to_json(sheetObj, { defval: "" }).map(o => ({
-                            ...o,
-                            progress: Number(o.progress) || 0
-                        }));
-                        importedCount++;
-                    }
+                    const chgSheet = readSheet("6.3_Mudancas");
+                    if (chgSheet) appData.changes = chgSheet;
 
-                    const sheetChg = findSheetByKeywords(wb, ["6.3_Mudancas", "6.3", "Mudancas"]);
-                    if (sheetChg) {
-                        appData.changes = XLSX.utils.sheet_to_json(sheetChg, { defval: "" });
-                        importedCount++;
-                    }
-
-                    const sheetKpi = findSheetByKeywords(wb, ["KPI_Indicadores", "KPI", "Indicadores"]);
-                    if (sheetKpi) {
-                        appData.sgqIndicators = XLSX.utils.sheet_to_json(sheetKpi, { defval: "" }).map(k => ({
+                    const kpiSheet = readSheet("KPIs_SGQ");
+                    if (kpiSheet) {
+                        appData.sgqIndicators = kpiSheet.map(k => ({
                             ...k,
-                            target: Number(k.target) || 0,
-                            months: Array.isArray(k.months)
-                                ? k.months.map(Number)
-                                : String(k.months || '0').split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v))
+                            months: typeof k.months === 'string'
+                                ? k.months.split(',').map(n => parseFloat(n.trim())).filter(n => !isNaN(n))
+                                : (Array.isArray(k.months) ? k.months : [0])
                         }));
-                        importedCount++;
                     }
 
-                    if (importedCount === 0) {
-                        showToast("Nenhuma aba compatível encontrada na planilha selecionada.", "error");
-                        return;
-                    }
-
-                    selectedSagProcessId = 'ALL';
                     saveData(true);
-                    switchTab('dashboard');
-                    showToast(`Planilha importada (${importedCount} abas) e salva no histórico!`, "success");
+                    showToast("Dados importados da planilha Excel com sucesso!", "success");
                 } catch (err) {
-                    console.error(err);
-                    showToast("Erro ao ler o arquivo. Verifique se é um .xlsx, .xls ou .csv válido.", "error");
+                    console.error("Erro ao importar Excel:", err);
+                    showToast("Arquivo inválido ou incompatível.", "error");
                 } finally {
                     event.target.value = '';
                 }
@@ -4024,7 +4590,7 @@
         // =========================================================================
         // 8. INITIALIZATION
         // =========================================================================
-        window.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', () => {
             syncCurrentAnalysisToHistory();
             renderAll();
         });
